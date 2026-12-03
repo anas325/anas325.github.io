@@ -1,0 +1,10 @@
+---
+/**
+ * Renders a string where *words between asterisks* get the serif italic
+ * accent. Keeps i18n strings plain text while allowing one styled word.
+ */
+const { text } = Astro.props as { text: string };
+const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
+---
+
+{parts.map((p) => (p.startsWith('*') && p.endsWith('*') ? <em class="serif">{p.slice(1, -1)}</em> : p))}

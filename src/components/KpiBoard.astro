@@ -34,9 +34,10 @@ const kpis = getKpis();
     grid-template-columns: repeat(4, minmax(0, 1fr));
     border: var(--rule) solid var(--border);
     border-radius: var(--radius-lg);
-    background: var(--surface);
+    background: var(--card-sheen), var(--surface);
     overflow: hidden;
   }
+  :global([data-theme='light']) .kpis__grid { box-shadow: var(--shadow); }
   .kpi {
     display: flex;
     flex-direction: column;

@@ -83,24 +83,29 @@ const items = [
     font-weight: 600;
     color: var(--accent);
   }
+  /* Pill dock (Fey-style): centered on desktop, floating at the bottom on mobile */
+  .nav { display: flex; justify-content: center; }
   .nav ul {
     display: flex;
-    justify-content: center;
-    gap: var(--space-1);
+    gap: 2px;
     list-style: none;
-    padding: 0;
+    padding: 4px;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
   }
   .nav a {
     display: inline-block;
-    padding: 0.4rem 0.7rem;
-    border-radius: var(--radius);
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
     text-decoration: none;
     font-size: var(--step--1);
     font-weight: 500;
+    white-space: nowrap;
   }
   .nav a:hover { color: var(--text); background: var(--surface-2); }
-  .nav a[aria-current='page'] { color: var(--text); }
+  .nav a[aria-current='page'] { color: var(--text); background: var(--surface-2); }
   .controls { display: flex; align-items: center; gap: var(--space-2); }
   .controls :global(.icon-btn) {
     display: inline-grid;
@@ -108,7 +113,7 @@ const items = [
     width: 2.25rem;
     height: 2.25rem;
     border: var(--rule) solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--text-muted);
   }
@@ -116,11 +121,24 @@ const items = [
   .controls :global(.icon-btn svg) { width: 1.05rem; height: 1.05rem; }
 
   @media (max-width: 52rem) {
-    .bar { grid-template-columns: 1fr auto; row-gap: 0; }
-    .brand__name { display: none; }
-    .nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) var(--space-2); }
-    .nav ul { justify-content: flex-start; }
-    .nav a { padding-inline: 0.55rem; white-space: nowrap; }
+    .bar { grid-template-columns: 1fr auto; }
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 60;
+      max-width: calc(100vw - 1.5rem);
+    }
+    .nav ul {
+      background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+    }
+    .nav a { padding: 0.55rem 0.75rem; }
+    :global(body) { padding-bottom: 4.5rem; }
   }
   @media (min-width: 52.01rem) and (max-width: 64rem) {
     .brand__name { display: none; }

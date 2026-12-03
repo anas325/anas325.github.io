@@ -62,12 +62,14 @@ const max = Math.max(1, stacks.length);
   }
   .stack__table td { padding: 0.3rem 0; }
   .cell { display: flex; align-items: center; gap: var(--space-3); }
-  .stack__table tr + tr th, .stack__table tr + tr td { border-top: var(--rule) dashed var(--border); }
+  .stack__table tr + tr th, .stack__table tr + tr td { border-top: var(--rule) solid var(--border); }
+  /* Segmented tick bar (Fey-style) */
   .bar {
     flex: 1;
-    height: 6px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--accent) var(--w), var(--surface-2) var(--w));
+    height: 12px;
+    background: linear-gradient(90deg, var(--accent) var(--w), var(--border-strong) var(--w));
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
   }
   .n { font-size: var(--step--2); color: var(--text); min-width: 2.2rem; text-align: right; }
   .of { color: var(--text-faint); }

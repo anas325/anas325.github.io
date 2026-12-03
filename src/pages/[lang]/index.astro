@@ -7,6 +7,7 @@ import ProjectCard from '@/components/ProjectCard.astro';
 import Timeline from '@/components/Timeline.astro';
 import PostList from '@/components/PostList.astro';
 import Contact from '@/components/Contact.astro';
+import Accent from '@/components/Accent.astro';
 import { getSite } from '@/data';
 import { getPosts, getProjects } from '@/lib/content';
 import { langPaths, localePath, useTranslations, type Lang } from '@/i18n/utils';
@@ -21,11 +22,13 @@ const posts = (await getPosts(lang)).slice(0, 3);
 ---
 
 <Base lang={lang} title={t.meta.siteTitle} description={t.meta.siteDescription}>
+  <div class="hero-wrap">
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero__text">
-      <p class="label hero__eyebrow"><span class="dot" aria-hidden="true"></span>{t.hero.eyebrow}</p>
+      <p class="badge"><span class="dot" aria-hidden="true"></span>{t.hero.badge}</p>
+      <p class="label hero__eyebrow">{t.hero.eyebrow}</p>
       <h1 id="hero-title" class="hero__name">{site.name}</h1>
-      <p class="hero__pitch">{t.hero.pitch}</p>
+      <p class="hero__pitch"><Accent text={t.hero.pitch} /></p>
       <p class="hero__intro">{t.hero.intro}</p>
       <div class="hero__ctas">
         <a class="btn btn--primary" href="#projects">{t.hero.ctaProjects} <span aria-hidden="true">↓</span></a>
@@ -43,6 +46,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
       />
     </div>
   </section>
+  </div>
 
   <section class="container board" aria-label={t.kpis.title}>
     <KpiBoard lang={lang} />
@@ -52,7 +56,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
   <section id="projects" class="section container" aria-labelledby="projects-title">
     <div class="section-head">
       <span class="label">{t.projects.label}</span>
-      <h2 id="projects-title">{t.projects.title}</h2>
+      <h2 id="projects-title"><Accent text={t.projects.title} /></h2>
       <a class="more" href={localePath(lang, 'projects')}>{t.projects.all} →</a>
     </div>
     <div class="cards">
@@ -75,7 +79,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
   <section id="experience" class="section container" aria-labelledby="experience-title">
     <div class="section-head">
       <span class="label">{t.experience.label}</span>
-      <h2 id="experience-title">{t.experience.title}</h2>
+      <h2 id="experience-title"><Accent text={t.experience.title} /></h2>
     </div>
     <Timeline lang={lang} />
   </section>
@@ -83,7 +87,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
   <section id="writing" class="section container" aria-labelledby="writing-title">
     <div class="section-head">
       <span class="label">{t.blog.label}</span>
-      <h2 id="writing-title">{t.blog.title}</h2>
+      <h2 id="writing-title"><Accent text={t.blog.title} /></h2>
       <a class="more" href={localePath(lang, 'blog')}>{t.blog.all} →</a>
     </div>
     <PostList lang={lang} posts={posts} />
@@ -92,7 +96,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
   <section id="contact" class="section container" aria-labelledby="contact-title">
     <div class="section-head">
       <span class="label">{t.contact.label}</span>
-      <h2 id="contact-title">{t.contact.title}</h2>
+      <h2 id="contact-title"><Accent text={t.contact.title} /></h2>
     </div>
     <Contact lang={lang} />
   </section>
@@ -106,23 +110,39 @@ const posts = (await getPosts(lang)).slice(0, 3);
     align-items: center;
     padding-block: clamp(var(--space-10), 7vw, var(--space-16)) var(--space-10);
   }
-  .hero__eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .hero-wrap { position: relative; isolation: isolate; }
+  .hero-wrap::before {
+    /* Fey-style glow + Dovetail-style grid that fades out toward the edges */
+    content: '';
+    position: absolute;
+    inset: -4rem 0 0;
+    z-index: -1;
+    background:
+      var(--glow),
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px;
+    -webkit-mask-image: radial-gradient(80% 70% at 50% 20%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(80% 70% at 50% 20%, #000 30%, transparent 75%);
+    pointer-events: none;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .hero__eyebrow { display: block; margin-top: var(--space-6); }
   .hero__name {
     font-size: var(--step-5);
-    margin-top: var(--space-4);
-    letter-spacing: -0.035em;
-    font-weight: 700;
+    margin-top: var(--space-2);
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
   .hero__pitch {
     margin-top: var(--space-4);
     font-size: var(--step-2);
     line-height: var(--leading-snug);
     letter-spacing: -0.015em;
-    font-weight: 500;
+    font-weight: 450;
     max-width: 22ch;
     color: var(--text);
   }
+  .hero__pitch :global(.serif) { color: var(--accent); }
   .hero__intro { margin-top: var(--space-5); color: var(--text-muted); max-width: 46ch; }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
 

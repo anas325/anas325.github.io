@@ -23,7 +23,7 @@
   },
   "hero": {
     "eyebrow": "Data & IA · Casablanca",
-    "pitch": "Ingénieur data & IA : je construis des pipelines temps réel et des systèmes LLM.",
+    "pitch": "Ingénieur data & IA : je construis des *pipelines temps réel* et des systèmes LLM.",
     "intro": "Élève ingénieur en dernière année d’informatique (IA & Data) à l’EMSI Casablanca, diplômé en 2027. Je recherche un stage de PFE et des postes en data engineering ou en ML/IA au Maroc.",
     "ctaProjects": "Voir les projets",
     "ctaContact": "CV & contact",
@@ -32,7 +32,8 @@
     "diagramDesc": "Les données passent des sources à Kafka puis Spark, alimentent un lake Bronze, Silver et Gold, puis les modèles et les tableaux de bord. Sélectionnez une couche pour voir les projets qui l’utilisent.",
     "inspectorIdle": "Survolez ou sélectionnez une couche pour voir les projets qui l’utilisent.",
     "usedIn": "Utilisée dans",
-    "noProjects": "Aucun projet mis en avant n’utilise encore cette couche."
+    "noProjects": "Aucun projet mis en avant n’utilise encore cette couche.",
+    "badge": "Disponible pour un stage PFE · 2027"
   },
   "layers": {
     "sources": "Sources",
@@ -64,7 +65,7 @@
   },
   "projects": {
     "label": "01",
-    "title": "Projets phares",
+    "title": "Projets *phares*",
     "all": "Tous les projets",
     "read": "Lire l’étude de cas",
     "summary": "En résumé",
@@ -84,7 +85,7 @@
   },
   "experience": {
     "label": "02",
-    "title": "Expérience & formation",
+    "title": "Expérience & *formation*",
     "current": "À venir",
     "hybrid": "Hybride",
     "todoBullet": "TODO : décrire une réalisation (périmètre, outils, résultat mesurable)",
@@ -93,7 +94,7 @@
   },
   "blog": {
     "label": "03",
-    "title": "Articles",
+    "title": "Articles *récents*",
     "all": "Tous les articles",
     "readingTime": "min de lecture",
     "published": "Publié le",
@@ -106,7 +107,7 @@
   },
   "contact": {
     "label": "04",
-    "title": "Contact",
+    "title": "Me *contacter*",
     "lead": "Disponible pour un stage de PFE et des postes en data engineering ou en ML/IA au Maroc. Le plus simple pour me joindre : e-mail ou LinkedIn.",
     "email": "E-mail",
     "github": "GitHub",
@@ -125,6 +126,10 @@
   },
   "diagram": {
     "textDesc": "Description textuelle du schéma",
-    "control": "contrôle"
+    "control": "contrôle",
+    "legendFlow": "Flux de données",
+    "legendControl": "Contrôle / boucle humaine",
+    "legendAccent": "Flux / modèle",
+    "legendMeta": "Orchestration"
   }
 }

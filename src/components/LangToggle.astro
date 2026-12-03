@@ -26,8 +26,9 @@ const hrefFor = (l: Lang) => alternates?.[l] ?? switchLangPath(Astro.url.pathnam
   .lang {
     display: inline-flex;
     border: var(--rule) solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-pill);
     overflow: hidden;
+    padding: 2px;
     font-family: var(--font-mono);
     font-size: var(--step--2);
   }
@@ -43,5 +44,6 @@ const hrefFor = (l: Lang) => alternates?.[l] ?? switchLangPath(Astro.url.pathnam
     justify-content: center;
   }
   a.lang__item:hover { color: var(--text); background: var(--surface-2); }
+  .lang__item { border-radius: var(--radius-pill); }
   .is-active { background: var(--surface-2); color: var(--text); }
 </style>

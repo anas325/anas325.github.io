@@ -8,7 +8,8 @@ diagram only, both inlined).
 - **Bilingual:** `/en/…` and `/fr/…`, and `/` redirects to `/en/`
 - **Content:** MDX collections for projects and write-ups, one file per language
 - **Data:** `src/data/*.json`, loaded through a single module (`src/data/index.ts`)
-- **Design:** plain CSS with design tokens (`src/styles/tokens.css`), dark by default with a light toggle
+- **Design:** plain CSS with design tokens (`src/styles/tokens.css`), dark by default with a light toggle.
+  Inter + JetBrains Mono, plus Instrument Serif italic for one accent word per headline
 
 Every unknown is a visible `TODO`. See [CONTENT_TODO.md](CONTENT_TODO.md).
 
@@ -112,6 +113,8 @@ language's write-ups index.
 ## Edit UI text, KPIs, experience
 
 - UI strings: `src/i18n/en.json` and `src/i18n/fr.json` (keep the keys identical).
+  Wrap one word in `*asterisks*` in a headline string (hero pitch, section titles) to render it
+  in the serif italic accent, e.g. `"Featured *projects*"`. Use it once per headline at most.
 - KPIs: `src/data/kpis.json`. Set `value` (number or short string). `null` shows TODO.
 - Timeline: `src/data/experience.json`. A `null` bullet or location shows TODO.
 - Email / CV: `src/data/site.json` (`email`, `cvUrl`; for the CV, put the PDF in `public/` and set `"/cv.pdf"`).

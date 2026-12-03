@@ -1,5 +1,7 @@
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource/instrument-serif/latin-ext-400-italic.css';
 @import './tokens.css';
 
 /* ---------- Reset ---------- */
@@ -36,7 +38,7 @@ main:focus { outline: none; }
 h1, h2, h3, h4 {
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
-  font-weight: 650;
+  font-weight: 560;
   text-wrap: balance;
 }
 h1 { font-size: var(--step-4); }
@@ -81,6 +83,32 @@ hr { border: 0; border-top: var(--rule) solid var(--border); }
 }
 .skip-link:focus { top: var(--space-4); color: var(--accent-contrast); }
 
+/* Serif italic accent word inside a sans headline (Origin-style) */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1.08em;
+  line-height: 0.9;
+}
+
+/* Pill badge (Dovetail-style), used above headlines */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+  border: var(--rule) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 /* Monospace label — used for section indices, metadata, KPI captions */
 .label {
   font-family: var(--font-mono);
@@ -112,9 +140,9 @@ hr { border: 0; border-top: var(--rule) solid var(--border); }
   line-height: 1;
   padding: 0.4rem 0.55rem;
   border: var(--rule) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: var(--text-muted);
-  background: var(--surface);
+  background: var(--surface-2);
   white-space: nowrap;
 }
 
@@ -133,8 +161,8 @@ hr { border: 0; border-top: var(--rule) solid var(--border); }
 .btn {
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--step--1); font-weight: 600;
-  padding: 0.65rem 1rem;
-  border-radius: var(--radius);
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-pill);
   border: var(--rule) solid var(--border-strong);
   color: var(--text);
   background: var(--surface);
@@ -148,10 +176,11 @@ hr { border: 0; border-top: var(--rule) solid var(--border); }
 
 /* Card surface */
 .panel {
-  background: var(--surface);
+  background: var(--card-sheen), var(--surface);
   border: var(--rule) solid var(--border);
   border-radius: var(--radius-lg);
 }
+[data-theme='light'] .panel { box-shadow: var(--shadow); }
 
 /* ---------- Prose (MDX) ---------- */
 .prose { max-width: var(--container-prose); }

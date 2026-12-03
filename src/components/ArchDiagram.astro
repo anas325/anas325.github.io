@@ -88,6 +88,16 @@ const titleId = `arch-title-${id}`;
 ---
 
 <figure class="arch">
+  <div class="arch__card">
+  <div class="arch__head">
+    <span class="label">{title}</span>
+    <ul class="legend" aria-label="Legend">
+      <li><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" class="sw-flow" /></svg>{t.diagram.legendFlow}</li>
+      <li><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" class="sw-control" /></svg>{t.diagram.legendControl}</li>
+      <li><span class="sw-box sw-box--accent" aria-hidden="true"></span>{t.diagram.legendAccent}</li>
+      <li><span class="sw-box sw-box--meta" aria-hidden="true"></span>{t.diagram.legendMeta}</li>
+    </ul>
+  </div>
   <div class="arch__scroll" tabindex="0" role="region" aria-label={`${t.projects.architectureDesc}: ${title}`}>
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={titleId} aria-describedby={descId} class="arch__svg">
       <title id={titleId}>{t.projects.architectureDesc}: {title}</title>
@@ -133,6 +143,7 @@ const titleId = `arch-title-${id}`;
       })}
     </svg>
   </div>
+  </div>
   <details class="arch__text" id={descId}>
     <summary class="mono">{t.diagram.textDesc}</summary>
     <ul>
@@ -149,11 +160,33 @@ const titleId = `arch-title-${id}`;
 
 <style>
   .arch { margin: 0; }
-  .arch__scroll {
-    overflow-x: auto;
+  .arch__card {
     border: var(--rule) solid var(--border);
     border-radius: var(--radius-lg);
-    background-color: var(--surface);
+    background: var(--card-sheen), var(--surface);
+    overflow: hidden;
+  }
+  :global([data-theme='light']) .arch__card { box-shadow: var(--shadow); }
+  .arch__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--rule) solid var(--border);
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; padding: 0; font-size: var(--step--2); color: var(--text-muted); }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .legend svg { width: 22px; height: 8px; display: inline-block; }
+  .sw-flow, .sw-control { stroke: var(--text-faint); stroke-width: 1.5; }
+  .sw-control { stroke-dasharray: 4 3; }
+  .sw-box { width: 12px; height: 9px; border-radius: 3px; border: 1px solid var(--border-strong); }
+  .sw-box--accent { background: var(--accent-soft); border-color: var(--accent); }
+  .sw-box--meta { border-style: dashed; border-color: var(--text-faint); }
+  .arch__scroll {
+    overflow-x: auto;
+    background-color: transparent;
     background-image:
       linear-gradient(var(--grid-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);

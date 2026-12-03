@@ -23,7 +23,7 @@
   },
   "hero": {
     "eyebrow": "Data & AI Engineering · Casablanca",
-    "pitch": "Data & AI engineer building streaming pipelines and LLM systems.",
+    "pitch": "Data & AI engineer building *streaming pipelines* and LLM systems.",
     "intro": "Final-year Computer Engineering student (AI & Data) at EMSI Casablanca, graduating in 2027. Looking for a PFE internship and data engineering or ML/AI roles in Morocco.",
     "ctaProjects": "View projects",
     "ctaContact": "CV & contact",
@@ -32,7 +32,8 @@
     "diagramDesc": "Data flows from sources through Kafka and Spark into a Bronze, Silver and Gold lake, then to models and dashboards. Select a layer to see which projects use it.",
     "inspectorIdle": "Hover or focus a layer to see the projects that use it.",
     "usedIn": "Used in",
-    "noProjects": "No featured project uses this layer yet."
+    "noProjects": "No featured project uses this layer yet.",
+    "badge": "Open to a PFE internship · 2027"
   },
   "layers": {
     "sources": "Sources",
@@ -64,7 +65,7 @@
   },
   "projects": {
     "label": "01",
-    "title": "Featured projects",
+    "title": "Featured *projects*",
     "all": "All projects",
     "read": "Read case study",
     "summary": "Summary",
@@ -84,7 +85,7 @@
   },
   "experience": {
     "label": "02",
-    "title": "Experience & education",
+    "title": "Experience & *education*",
     "current": "Upcoming",
     "hybrid": "Hybrid",
     "todoBullet": "TODO: describe an accomplishment (scope, tools, measurable result)",
@@ -93,7 +94,7 @@
   },
   "blog": {
     "label": "03",
-    "title": "Write-ups",
+    "title": "Recent *write-ups*",
     "all": "All write-ups",
     "readingTime": "min read",
     "published": "Published",
@@ -106,7 +107,7 @@
   },
   "contact": {
     "label": "04",
-    "title": "Contact",
+    "title": "Get in *touch*",
     "lead": "Open to a PFE internship and data engineering or ML/AI roles in Morocco. The fastest way to reach me is email or LinkedIn.",
     "email": "Email",
     "github": "GitHub",
@@ -125,6 +126,10 @@
   },
   "diagram": {
     "textDesc": "Text description of the diagram",
-    "control": "control"
+    "control": "control",
+    "legendFlow": "Data flow",
+    "legendControl": "Control / human loop",
+    "legendAccent": "Stream / model",
+    "legendMeta": "Orchestration"
   }
 }
