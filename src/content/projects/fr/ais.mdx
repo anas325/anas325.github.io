@@ -1,0 +1,34 @@
+---
+title: Plateforme de trafic maritime AIS
+tagline: Le trafic des navires autour de Tanger Med et du détroit de Gibraltar, en direct et en historique.
+summary: >-
+  La plateforme suit les navires autour de Tanger Med et du détroit de Gibraltar à partir de
+  leurs messages AIS. Un producteur lit le flux AIS par websocket et publie les positions dans
+  Kafka, qui alimente deux chemins. Le chemin streaming s’appuie sur Spark Streaming pour
+  alimenter un tableau de bord du trafic en direct. Le chemin batch dépose les messages bruts
+  dans une couche Bronze ; des jobs Spark planifiés par Airflow les enrichissent avec des
+  données météo et portuaires vers la couche Silver, puis dbt construit les modèles Gold qui
+  servent les vues historiques du tableau de bord.
+order: 2
+featured: true
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, Data lake]
+layers: [sources, kafka, spark, lake, dashboard]
+architecture: ais
+highlights:
+  - title: Un topic, deux chemins
+    body: Kafka est le point d’entrée unique ; les chemins streaming et batch consomment le même topic indépendamment, si bien que la vue en direct n’attend jamais le batch, et que le batch peut être rejoué depuis Bronze.
+  - title: L’enrichissement se fait en batch, pas dans le flux
+    body: Les appels aux API météo et portuaires sont lents et limités en débit ; ils tournent donc dans des jobs Spark planifiés par Airflow entre Bronze et Silver, et non dans la requête de streaming.
+  - title: dbt pour la couche Gold
+    body: Les modèles métier (trafic par zone, activité portuaire) sont écrits en SQL dans dbt, versionnés et testables, plutôt que noyés dans le code Spark.
+  - title: Résultats
+    body: "TODO : ajouter des chiffres de volumétrie et de latence (ex. messages par jour, navires suivis, délai de bout en bout de la vue en direct)."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+## Notes
+
+<span class="todo">TODO : rédaction plus détaillée (facultative) — types de messages AIS utilisés, zone géographique, choix de fenêtrage, tests dbt, outil de visualisation.</span>

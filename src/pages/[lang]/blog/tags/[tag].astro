@@ -1,0 +1,46 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import { getPosts, slugifyTag, type Post } from '@/lib/content';
+import { localePath, useTranslations, LOCALES, type Lang } from '@/i18n/utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LOCALES) {
+    const posts = await getPosts(lang);
+    const tags = new Map<string, string>();
+    posts.forEach((p) => p.data.tags.forEach((tag) => tags.set(slugifyTag(tag), tag)));
+    for (const [slug, label] of tags) {
+      paths.push({
+        params: { lang, tag: slug },
+        props: { label, posts: posts.filter((p) => p.data.tags.some((tg) => slugifyTag(tg) === slug)) },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  label: string;
+  posts: Post[];
+}
+const lang = Astro.params.lang as Lang;
+const { label, posts } = Astro.props;
+const t = useTranslations(lang);
+// Tags are language-specific, so the language switch points to the other blog index.
+const alternates = Object.fromEntries(LOCALES.map((l) => [l, l === lang ? Astro.url.pathname : localePath(l, 'blog')]));
+---
+
+<Base lang={lang} title={`#${label} — ${t.meta.blogTitle}`} description={t.meta.blogDescription} alternates={alternates}>
+  <div class="container page">
+    <a class="back mono" href={localePath(lang, 'blog')}>← {t.blog.back}</a>
+    <h1>#{label}</h1>
+    <PostList lang={lang} posts={posts} headingLevel="h2" />
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-8); }
+  .back { font-size: var(--step--1); text-decoration: none; color: var(--text-muted); }
+  h1 { margin-block: var(--space-6) var(--space-8); font-family: var(--font-mono); font-weight: 500; }
+</style>

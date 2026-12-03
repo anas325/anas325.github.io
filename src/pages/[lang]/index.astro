@@ -1,0 +1,152 @@
+---
+import Base from '@/layouts/Base.astro';
+import HeroPipeline from '@/components/HeroPipeline.astro';
+import KpiBoard from '@/components/KpiBoard.astro';
+import StackChart from '@/components/StackChart.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import Timeline from '@/components/Timeline.astro';
+import PostList from '@/components/PostList.astro';
+import Contact from '@/components/Contact.astro';
+import { getSite } from '@/data';
+import { getPosts, getProjects } from '@/lib/content';
+import { langPaths, localePath, useTranslations, type Lang } from '@/i18n/utils';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const site = getSite();
+const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(0, 3);
+const posts = (await getPosts(lang)).slice(0, 3);
+---
+
+<Base lang={lang} title={t.meta.siteTitle} description={t.meta.siteDescription}>
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero__text">
+      <p class="label hero__eyebrow"><span class="dot" aria-hidden="true"></span>{t.hero.eyebrow}</p>
+      <h1 id="hero-title" class="hero__name">{site.name}</h1>
+      <p class="hero__pitch">{t.hero.pitch}</p>
+      <p class="hero__intro">{t.hero.intro}</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#projects">{t.hero.ctaProjects} <span aria-hidden="true">↓</span></a>
+        <a class="btn" href="#contact">{t.hero.ctaContact}</a>
+        <a class="btn" href={site.links.github} rel="me">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          {t.hero.ctaGithub}
+        </a>
+      </div>
+    </div>
+    <div class="hero__viz">
+      <HeroPipeline
+        lang={lang}
+        projects={featured.map((p) => ({ title: p.data.title, href: p.href, layers: p.data.layers }))}
+      />
+    </div>
+  </section>
+
+  <section class="container board" aria-label={t.kpis.title}>
+    <KpiBoard lang={lang} />
+    <StackChart lang={lang} stacks={featured.map((p) => p.data.stack)} limit={5} />
+  </section>
+
+  <section id="projects" class="section container" aria-labelledby="projects-title">
+    <div class="section-head">
+      <span class="label">{t.projects.label}</span>
+      <h2 id="projects-title">{t.projects.title}</h2>
+      <a class="more" href={localePath(lang, 'projects')}>{t.projects.all} →</a>
+    </div>
+    <div class="cards">
+      {featured.map((p, i) => (
+        <ProjectCard
+          lang={lang}
+          index={i + 1}
+          href={p.href}
+          title={p.data.title}
+          tagline={p.data.tagline}
+          context={p.data.context}
+          year={p.data.year}
+          stack={p.data.stack}
+          layers={p.data.layers}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section id="experience" class="section container" aria-labelledby="experience-title">
+    <div class="section-head">
+      <span class="label">{t.experience.label}</span>
+      <h2 id="experience-title">{t.experience.title}</h2>
+    </div>
+    <Timeline lang={lang} />
+  </section>
+
+  <section id="writing" class="section container" aria-labelledby="writing-title">
+    <div class="section-head">
+      <span class="label">{t.blog.label}</span>
+      <h2 id="writing-title">{t.blog.title}</h2>
+      <a class="more" href={localePath(lang, 'blog')}>{t.blog.all} →</a>
+    </div>
+    <PostList lang={lang} posts={posts} />
+  </section>
+
+  <section id="contact" class="section container" aria-labelledby="contact-title">
+    <div class="section-head">
+      <span class="label">{t.contact.label}</span>
+      <h2 id="contact-title">{t.contact.title}</h2>
+    </div>
+    <Contact lang={lang} />
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: clamp(var(--space-10), 7vw, var(--space-16)) var(--space-10);
+  }
+  .hero__eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .hero__name {
+    font-size: var(--step-5);
+    margin-top: var(--space-4);
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .hero__pitch {
+    margin-top: var(--space-4);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    max-width: 22ch;
+    color: var(--text);
+  }
+  .hero__intro { margin-top: var(--space-5); color: var(--text-muted); max-width: 46ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: stretch;
+  }
+  .board :global(.kpis), .board :global(.kpis__grid) { height: 100%; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 64rem) {
+    .hero { grid-template-columns: 1fr; gap: var(--space-10); }
+    .hero__pitch { max-width: 30ch; }
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 48rem) {
+    .board { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>

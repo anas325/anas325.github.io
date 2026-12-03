@@ -1,0 +1,47 @@
+---
+import { LOCALES, switchLangPath, useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const hrefFor = (l: Lang) => alternates?.[l] ?? switchLangPath(Astro.url.pathname, l);
+---
+
+<nav class="lang" aria-label={t.nav.language}>
+  {LOCALES.map((l) =>
+    l === lang ? (
+      <span class="lang__item is-active" aria-current="true">{l.toUpperCase()}</span>
+    ) : (
+      <a class="lang__item" href={hrefFor(l)} hreflang={l} lang={l} title={t.nav.switchTo}>
+        <span class="visually-hidden">{t.nav.switchTo}: </span>{l.toUpperCase()}
+      </a>
+    ),
+  )}
+</nav>
+
+<style>
+  .lang {
+    display: inline-flex;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+  .lang__item {
+    padding: 0.45rem 0.55rem;
+    min-width: 2.25rem;
+    text-align: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  a.lang__item:hover { color: var(--text); background: var(--surface-2); }
+  .is-active { background: var(--surface-2); color: var(--text); }
+</style>

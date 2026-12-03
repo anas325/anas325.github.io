@@ -1,0 +1,38 @@
+---
+title: BVC Financial Intelligence
+tagline: Un système de recherche qui relie l’actualité aux variations de cours à la Bourse de Casablanca.
+summary: >-
+  BVC Financial Intelligence collecte les actualités financières et les cours quotidiens de la
+  Bourse de Casablanca, les fait transiter par Kafka vers un data lake MinIO organisé en couches
+  Bronze, Silver et Gold, puis les transforme avec PySpark vers PostgreSQL (séries temporelles et
+  features) et Neo4j (relations entre articles, sociétés et valeurs). Un LLM local servi par Ollama
+  évalue le sentiment des articles, et des modèles Random Forest, accompagnés d’un backtest,
+  mesurent si ce signal apporte une information sur les variations de cours qui suivent.
+  Airflow orchestre chaque étape, un tableau de bord Streamlit présente les résultats, et
+  l’ensemble tourne en local avec Docker Compose et uv.
+context: Projet de fin d’année (PFA)
+order: 1
+featured: true
+stack: [Python, Scrapy, Kafka, MinIO, PySpark, PostgreSQL, Neo4j, Ollama, scikit-learn, Airflow, Streamlit, Docker Compose, uv]
+layers: [sources, kafka, spark, lake, models, dashboard]
+architecture: bvc
+highlights:
+  - title: Kafka entre les scrapers et le stockage
+    body: Les spiders se contentent de publier des événements ; l’ingestion continue donc même quand les jobs Spark sont arrêtés ou en retraitement, et l’on peut ajouter des consommateurs sans toucher aux scrapers.
+  - title: Un lake en architecture médaillon sur MinIO
+    body: Les données brutes arrivent telles quelles en Bronze, nettoyées et typées en Silver, prêtes pour l’analyse en Gold ; chaque étape peut être rejouée à partir de la couche précédente.
+  - title: Relationnel et graphe, chacun pour ce qu’il fait de mieux
+    body: PostgreSQL stocke les cours et les features des modèles ; Neo4j porte les liens plusieurs-à-plusieurs entre articles, sociétés et valeurs, pénibles à interroger en SQL.
+  - title: Analyse de sentiment par LLM local
+    body: Le sentiment des articles est calculé par un modèle servi via Ollama ; aucun article ne quitte la machine et il n’y a aucun coût par appel.
+  - title: Résultats
+    body: "TODO : ajouter le résultat principal (ex. accuracy ou F1 du Random Forest, rendement du backtest face au buy-and-hold, période couverte)."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+## Notes
+
+<span class="todo">TODO : rédaction plus détaillée (facultative) — sources de données, rapprochement des articles avec les valeurs, prévention du biais d’anticipation dans le backtest, pistes d’amélioration.</span>

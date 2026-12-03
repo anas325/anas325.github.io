@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "siteTitle": "Anas Wardi — Ingénieur Data & IA",
+    "siteDescription": "Anas Wardi, élève ingénieur en informatique (IA & Data) à l’EMSI Casablanca. Je conçois des pipelines de données temps réel et des systèmes à base de LLM.",
+    "projectsTitle": "Projets",
+    "projectsDescription": "Projets data engineering et IA d’Anas Wardi : pipelines temps réel, data lakes et systèmes LLM.",
+    "blogTitle": "Articles",
+    "blogDescription": "Notes et retours d’expérience sur le data engineering, le streaming et les systèmes LLM.",
+    "notFoundTitle": "Page introuvable"
+  },
+  "nav": {
+    "skip": "Aller au contenu",
+    "home": "Accueil",
+    "projects": "Projets",
+    "experience": "Parcours",
+    "blog": "Articles",
+    "contact": "Contact",
+    "primary": "Principale",
+    "themeToLight": "Passer au thème clair",
+    "themeToDark": "Passer au thème sombre",
+    "language": "Langue",
+    "switchTo": "Read in English"
+  },
+  "hero": {
+    "eyebrow": "Data & IA · Casablanca",
+    "pitch": "Ingénieur data & IA : je construis des pipelines temps réel et des systèmes LLM.",
+    "intro": "Élève ingénieur en dernière année d’informatique (IA & Data) à l’EMSI Casablanca, diplômé en 2027. Je recherche un stage de PFE et des postes en data engineering ou en ML/IA au Maroc.",
+    "ctaProjects": "Voir les projets",
+    "ctaContact": "CV & contact",
+    "ctaGithub": "GitHub",
+    "diagramTitle": "Pipeline de référence",
+    "diagramDesc": "Les données passent des sources à Kafka puis Spark, alimentent un lake Bronze, Silver et Gold, puis les modèles et les tableaux de bord. Sélectionnez une couche pour voir les projets qui l’utilisent.",
+    "inspectorIdle": "Survolez ou sélectionnez une couche pour voir les projets qui l’utilisent.",
+    "usedIn": "Utilisée dans",
+    "noProjects": "Aucun projet mis en avant n’utilise encore cette couche."
+  },
+  "layers": {
+    "sources": "Sources",
+    "sourcesSub": "API · scrapers",
+    "kafka": "Kafka",
+    "kafkaSub": "flux d’événements",
+    "spark": "Spark",
+    "sparkSub": "batch · flux",
+    "lake": "Lake",
+    "lakeSub": "médaillon",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "models": "Modèles",
+    "modelsSub": "ML · LLM",
+    "dashboard": "Dashboard",
+    "dashboardSub": "Streamlit · live"
+  },
+  "kpis": {
+    "title": "En bref",
+    "projects": "Projets livrés",
+    "technologies": "Technologies",
+    "certifications": "Certifications",
+    "years": "Années de pratique",
+    "todo": "TODO",
+    "stackTitle": "Fréquence des technos",
+    "stackCaption": "Technologies classées par nombre de projets mis en avant qui les utilisent",
+    "stackUnit": "projets"
+  },
+  "projects": {
+    "label": "01",
+    "title": "Projets phares",
+    "all": "Tous les projets",
+    "read": "Lire l’étude de cas",
+    "summary": "En résumé",
+    "architecture": "Architecture",
+    "architectureDesc": "Schéma d’architecture",
+    "stack": "Stack",
+    "highlights": "Résultats clés & choix de conception",
+    "screenshot": "Capture d’écran",
+    "screenshotTodo": "TODO : ajouter une capture du système en fonctionnement",
+    "links": "Liens",
+    "github": "Code sur GitHub",
+    "demo": "Démo en ligne",
+    "linkTodo": "TODO",
+    "back": "Tous les projets",
+    "layers": "Couches du pipeline",
+    "next": "Projet suivant"
+  },
+  "experience": {
+    "label": "02",
+    "title": "Expérience & formation",
+    "current": "À venir",
+    "hybrid": "Hybride",
+    "todoBullet": "TODO : décrire une réalisation (périmètre, outils, résultat mesurable)",
+    "work": "Stage",
+    "education": "Formation"
+  },
+  "blog": {
+    "label": "03",
+    "title": "Articles",
+    "all": "Tous les articles",
+    "readingTime": "min de lecture",
+    "published": "Publié le",
+    "updated": "Mis à jour le",
+    "tags": "Tags",
+    "empty": "Aucun article pour le moment.",
+    "back": "Tous les articles",
+    "rss": "Flux RSS",
+    "rssTitle": "Anas Wardi — Articles"
+  },
+  "contact": {
+    "label": "04",
+    "title": "Contact",
+    "lead": "Disponible pour un stage de PFE et des postes en data engineering ou en ML/IA au Maroc. Le plus simple pour me joindre : e-mail ou LinkedIn.",
+    "email": "E-mail",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "cv": "CV (PDF)",
+    "todo": "TODO"
+  },
+  "footer": {
+    "built": "Site statique construit avec Astro, sans pistage.",
+    "source": "Code source"
+  },
+  "notFound": {
+    "title": "404 — cette route n’existe pas dans le DAG",
+    "body": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "home": "Retour à l’accueil"
+  },
+  "diagram": {
+    "textDesc": "Description textuelle du schéma",
+    "control": "contrôle"
+  }
+}

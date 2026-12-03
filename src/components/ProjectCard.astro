@@ -1,0 +1,68 @@
+---
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  index: number;
+  href: string;
+  title: string;
+  tagline: string;
+  context?: string;
+  year?: string;
+  stack: string[];
+  layers: string[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3' } = Astro.props;
+const t = useTranslations(lang);
+const Heading = headingLevel;
+const shown = stack.slice(0, 6);
+const rest = stack.length - shown.length;
+---
+
+<article class="card panel" data-project-layers={layers.join(' ')}>
+  <div class="card__meta label">
+    <span class="card__idx">P-{String(index).padStart(2, '0')}</span>
+    {context && <span>{context}</span>}
+    {year && <span class="card__year">{year}</span>}
+  </div>
+  <Heading class="card__title">
+    <a href={href} class="card__link">{title}</a>
+  </Heading>
+  <p class="card__tagline">{tagline}</p>
+  <ul class="chips" aria-label={t.projects.stack}>
+    {shown.map((s) => <li class="chip">{s}</li>)}
+    {rest > 0 && <li class="chip chip--more">+{rest}</li>}
+  </ul>
+  <span class="card__cta mono" aria-hidden="true">{t.projects.read} →</span>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .card:hover, .card:focus-within, .card.is-highlighted {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover { transform: translateY(-2px); }
+  }
+  .card.is-highlighted { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+  .card__meta { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: var(--step--2); }
+  .card__idx { color: var(--accent); }
+  .card__year { margin-left: auto; }
+  .card__title { font-size: var(--step-2); }
+  .card__link { color: var(--text); text-decoration: none; }
+  .card__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .card__link:focus-visible { outline: none; }
+  .card:has(.card__link:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .card__tagline { color: var(--text-muted); flex: 1; }
+  .chip--more { color: var(--text-faint); }
+  .card__cta { font-size: var(--step--1); color: var(--accent); }
+</style>

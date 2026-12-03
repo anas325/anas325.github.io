@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "siteTitle": "Anas Wardi — Data & AI Engineer",
+    "siteDescription": "Anas Wardi, Computer Engineering student (AI & Data) at EMSI Casablanca. I build streaming data pipelines and LLM systems.",
+    "projectsTitle": "Projects",
+    "projectsDescription": "Data engineering and AI projects by Anas Wardi: streaming pipelines, lakehouses and LLM systems.",
+    "blogTitle": "Write-ups",
+    "blogDescription": "Notes and write-ups on data engineering, streaming and LLM systems.",
+    "notFoundTitle": "Page not found"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "home": "Home",
+    "projects": "Projects",
+    "experience": "Experience",
+    "blog": "Write-ups",
+    "contact": "Contact",
+    "primary": "Primary",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme",
+    "language": "Language",
+    "switchTo": "Lire en français"
+  },
+  "hero": {
+    "eyebrow": "Data & AI Engineering · Casablanca",
+    "pitch": "Data & AI engineer building streaming pipelines and LLM systems.",
+    "intro": "Final-year Computer Engineering student (AI & Data) at EMSI Casablanca, graduating in 2027. Looking for a PFE internship and data engineering or ML/AI roles in Morocco.",
+    "ctaProjects": "View projects",
+    "ctaContact": "CV & contact",
+    "ctaGithub": "GitHub",
+    "diagramTitle": "Reference pipeline",
+    "diagramDesc": "Data flows from sources through Kafka and Spark into a Bronze, Silver and Gold lake, then to models and dashboards. Select a layer to see which projects use it.",
+    "inspectorIdle": "Hover or focus a layer to see the projects that use it.",
+    "usedIn": "Used in",
+    "noProjects": "No featured project uses this layer yet."
+  },
+  "layers": {
+    "sources": "Sources",
+    "sourcesSub": "APIs · scrapers",
+    "kafka": "Kafka",
+    "kafkaSub": "event stream",
+    "spark": "Spark",
+    "sparkSub": "batch · stream",
+    "lake": "Lake",
+    "lakeSub": "medallion",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "models": "Models",
+    "modelsSub": "ML · LLM",
+    "dashboard": "Dashboard",
+    "dashboardSub": "Streamlit · live"
+  },
+  "kpis": {
+    "title": "At a glance",
+    "projects": "Projects shipped",
+    "technologies": "Technologies",
+    "certifications": "Certifications",
+    "years": "Years building",
+    "todo": "TODO",
+    "stackTitle": "Stack frequency",
+    "stackCaption": "Technologies by number of featured projects using them",
+    "stackUnit": "projects"
+  },
+  "projects": {
+    "label": "01",
+    "title": "Featured projects",
+    "all": "All projects",
+    "read": "Read case study",
+    "summary": "Summary",
+    "architecture": "Architecture",
+    "architectureDesc": "Architecture diagram",
+    "stack": "Stack",
+    "highlights": "Key results & design decisions",
+    "screenshot": "Screenshot",
+    "screenshotTodo": "TODO: add a screenshot of the running system",
+    "links": "Links",
+    "github": "Source on GitHub",
+    "demo": "Live demo",
+    "linkTodo": "TODO",
+    "back": "All projects",
+    "layers": "Pipeline layers",
+    "next": "Next project"
+  },
+  "experience": {
+    "label": "02",
+    "title": "Experience & education",
+    "current": "Upcoming",
+    "hybrid": "Hybrid",
+    "todoBullet": "TODO: describe an accomplishment (scope, tools, measurable result)",
+    "work": "Work",
+    "education": "Education"
+  },
+  "blog": {
+    "label": "03",
+    "title": "Write-ups",
+    "all": "All write-ups",
+    "readingTime": "min read",
+    "published": "Published",
+    "updated": "Updated",
+    "tags": "Tags",
+    "empty": "No write-ups yet.",
+    "back": "All write-ups",
+    "rss": "RSS feed",
+    "rssTitle": "Anas Wardi — Write-ups"
+  },
+  "contact": {
+    "label": "04",
+    "title": "Contact",
+    "lead": "Open to a PFE internship and data engineering or ML/AI roles in Morocco. The fastest way to reach me is email or LinkedIn.",
+    "email": "Email",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "cv": "CV (PDF)",
+    "todo": "TODO"
+  },
+  "footer": {
+    "built": "Built with Astro. Static, no tracking.",
+    "source": "Source"
+  },
+  "notFound": {
+    "title": "404 — this route is not in the DAG",
+    "body": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "diagram": {
+    "textDesc": "Text description of the diagram",
+    "control": "control"
+  }
+}

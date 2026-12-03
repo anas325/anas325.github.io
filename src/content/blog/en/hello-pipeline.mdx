@@ -1,0 +1,37 @@
+---
+title: "TODO: first write-up title"
+description: "TODO: one-sentence summary shown in lists, RSS and search results."
+pubDate: 2026-12-03
+tags: [placeholder, data-engineering]
+draft: false
+---
+
+<span class="todo">TODO: this is a placeholder post. Replace it with your first write-up, or set draft: true in the frontmatter to hide it.</span>
+
+## What a post can contain
+
+Regular Markdown, plus MDX components. Code blocks are highlighted with a theme that follows the site's light and dark modes:
+
+```python
+from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder.appName("example").getOrCreate()
+
+bronze = spark.read.json("s3a://lake/bronze/events/")
+silver = (
+    bronze
+    .filter(F.col("payload").isNotNull())
+    .withColumn("ingested_at", F.current_timestamp())
+)
+silver.write.mode("append").parquet("s3a://lake/silver/events/")
+```
+
+Inline code like `docker compose up -d` and tables work too:
+
+| Layer  | Purpose                    |
+| ------ | -------------------------- |
+| Bronze | raw, append-only           |
+| Silver | cleaned, typed, deduplicated |
+| Gold   | aggregated, query-ready    |
+
+> Reading time, tags and the RSS feed are generated automatically.

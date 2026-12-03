@@ -1,0 +1,33 @@
+---
+title: AIS Maritime Traffic Platform
+tagline: Live and historical ship traffic around Tanger Med and the Strait of Gibraltar.
+summary: >-
+  The AIS Maritime Traffic Platform tracks vessels around Tanger Med and the Strait of
+  Gibraltar from their AIS broadcasts. A producer reads the AIS websocket feed and publishes
+  positions to Kafka, which serves two paths. The streaming path uses Spark Streaming to
+  feed a live traffic dashboard. The batch path lands raw messages in a Bronze lake, where
+  Airflow-scheduled Spark jobs enrich them with weather and port data into Silver; dbt then
+  builds Gold models that power the historical views of the dashboard.
+order: 2
+featured: true
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, Data lake]
+layers: [sources, kafka, spark, lake, dashboard]
+architecture: ais
+highlights:
+  - title: One topic, two paths
+    body: Kafka is the single entry point; the streaming and batch paths consume the same topic independently, so the live view never waits on batch jobs and batch can be re-run from Bronze.
+  - title: Enrichment happens in batch, not in the stream
+    body: Weather and port API calls are slow and rate-limited, so they run in Airflow-scheduled Spark jobs between Bronze and Silver instead of inside the streaming query.
+  - title: dbt for the Gold layer
+    body: Business-facing models (traffic per zone, port activity) are SQL in dbt, versioned and testable, rather than logic buried inside Spark jobs.
+  - title: Results
+    body: "TODO: add scale and latency figures (e.g. messages per day, vessels tracked, end-to-end delay of the live view)."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+## Notes
+
+<span class="todo">TODO: optional deeper write-up — AIS message types used, bounding box, windowing choices, dbt tests, dashboard tooling.</span>

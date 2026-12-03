@@ -1,0 +1,45 @@
+---
+import Base from '@/layouts/Base.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { getProjects } from '@/lib/content';
+import { langPaths, useTranslations, type Lang } from '@/i18n/utils';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+---
+
+<Base lang={lang} title={`${t.meta.projectsTitle} — ${t.meta.siteTitle}`} description={t.meta.projectsDescription}>
+  <div class="container page">
+    <header class="page-head">
+      <p class="label">{t.projects.label} / {t.nav.projects}</p>
+      <h1>{t.meta.projectsTitle}</h1>
+      <p class="lead">{t.meta.projectsDescription}</p>
+    </header>
+    <div class="grid">
+      {projects.map((p, i) => (
+        <ProjectCard
+          lang={lang}
+          index={i + 1}
+          href={p.href}
+          title={p.data.title}
+          tagline={p.data.tagline}
+          context={p.data.context}
+          year={p.data.year}
+          stack={p.data.stack}
+          layers={p.data.layers}
+          headingLevel="h2"
+        />
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-12); }
+  .page-head { padding-bottom: var(--space-8); margin-bottom: var(--space-8); border-bottom: var(--rule) solid var(--border); }
+  .page-head h1 { margin-top: var(--space-3); }
+  .lead { margin-top: var(--space-4); color: var(--text-muted); max-width: 60ch; font-size: var(--step-1); line-height: var(--leading-snug); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+</style>

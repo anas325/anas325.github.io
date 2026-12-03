@@ -1,0 +1,39 @@
+---
+title: BVC Financial Intelligence
+tagline: A research system that links news to price moves on the Casablanca Stock Exchange.
+summary: >-
+  BVC Financial Intelligence collects market news and daily prices from the Casablanca
+  Stock Exchange, streams them through Kafka into a MinIO lake organised as Bronze, Silver
+  and Gold layers, and transforms them with PySpark into PostgreSQL (time series and features)
+  and Neo4j (relations between news, companies and tickers). A local LLM served by Ollama scores
+  news sentiment, and Random Forest models with a backtesting step test whether that signal
+  says anything about subsequent price moves. Airflow schedules every stage and a Streamlit
+  dashboard exposes the results; the whole stack runs locally with Docker Compose and uv.
+context: Capstone (PFA)
+order: 1
+featured: true
+stack: [Python, Scrapy, Kafka, MinIO, PySpark, PostgreSQL, Neo4j, Ollama, scikit-learn, Airflow, Streamlit, Docker Compose, uv]
+layers: [sources, kafka, spark, lake, models, dashboard]
+architecture: bvc
+highlights:
+  - title: Kafka between scrapers and storage
+    body: Scrapers only publish events, so ingestion keeps running when downstream Spark jobs are stopped or reprocessing, and new consumers can be added without touching the spiders.
+  - title: Medallion lake on MinIO
+    body: Raw payloads land untouched in Bronze, cleaned and typed data in Silver, and analysis-ready tables in Gold, so any stage can be replayed from the layer below it.
+  - title: Relational and graph storage, each for what it does best
+    body: PostgreSQL holds prices and model features; Neo4j holds the many-to-many links between articles, companies and tickers that are awkward to query in SQL.
+  - title: Local LLM sentiment
+    body: News sentiment is scored by a model served through Ollama, so no article leaves the machine and there is no per-call API cost.
+  - title: Results
+    body: "TODO: add the headline result (e.g. Random Forest accuracy or F1, backtest return vs. buy-and-hold, period covered)."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+{/* Optional long-form notes. Everything above is rendered by the project template. */}
+
+## Notes
+
+<span class="todo">TODO: optional deeper write-up — data sources, how news is matched to tickers, how the backtest avoids look-ahead bias, what you would change next.</span>

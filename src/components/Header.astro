@@ -1,0 +1,128 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import LangToggle from './LangToggle.astro';
+import { localePath, useTranslations, type Lang } from '@/i18n/utils';
+import { getSite } from '@/data';
+
+export interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const site = getSite();
+const path = Astro.url.pathname;
+const home = localePath(lang);
+
+const items = [
+  { href: localePath(lang, 'projects'), label: t.nav.projects, match: '/projects/' },
+  { href: `${home}#experience`, label: t.nav.experience },
+  { href: localePath(lang, 'blog'), label: t.nav.blog, match: '/blog/' },
+  { href: `${home}#contact`, label: t.nav.contact },
+];
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={home}>
+      <span class="brand__mark mono" aria-hidden="true">{site.shortName}</span>
+      <span class="brand__name">{site.name}</span>
+    </a>
+    <nav class="nav" aria-label={t.nav.primary}>
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.match && path.includes(item.match) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="controls">
+      <LangToggle lang={lang} alternates={alternates} />
+      <ThemeToggle lang={lang} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    -webkit-backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: var(--rule) solid var(--border);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 3.75rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .brand__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: var(--rule) solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .nav ul {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+  }
+  .nav a {
+    display: inline-block;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .nav a:hover { color: var(--text); background: var(--surface-2); }
+  .nav a[aria-current='page'] { color: var(--text); }
+  .controls { display: flex; align-items: center; gap: var(--space-2); }
+  .controls :global(.icon-btn) {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .controls :global(.icon-btn:hover) { color: var(--text); background: var(--surface-2); }
+  .controls :global(.icon-btn svg) { width: 1.05rem; height: 1.05rem; }
+
+  @media (max-width: 52rem) {
+    .bar { grid-template-columns: 1fr auto; row-gap: 0; }
+    .brand__name { display: none; }
+    .nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) var(--space-2); }
+    .nav ul { justify-content: flex-start; }
+    .nav a { padding-inline: 0.55rem; white-space: nowrap; }
+  }
+  @media (min-width: 52.01rem) and (max-width: 64rem) {
+    .brand__name { display: none; }
+  }
+</style>

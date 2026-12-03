@@ -1,0 +1,74 @@
+---
+/**
+ * Small horizontal bar chart: how many featured projects use each technology.
+ * Values are derived from project frontmatter (`stack`), never typed by hand.
+ */
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  stacks: string[][];
+  limit?: number;
+}
+const { lang, stacks, limit = 8 } = Astro.props;
+const t = useTranslations(lang);
+
+const counts = new Map<string, number>();
+for (const stack of stacks) for (const tech of new Set(stack)) counts.set(tech, (counts.get(tech) ?? 0) + 1);
+const rows = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, limit);
+const max = Math.max(1, stacks.length);
+---
+
+<figure class="stack panel">
+  <figcaption class="stack__head">
+    <span class="label">{t.kpis.stackTitle}</span>
+    <span class="stack__caption">{t.kpis.stackCaption}</span>
+  </figcaption>
+  <table class="stack__table">
+    <thead class="visually-hidden">
+      <tr><th scope="col">Technology</th><th scope="col">{t.kpis.stackUnit}</th></tr>
+    </thead>
+    <tbody>
+      {rows.map(([tech, n]) => (
+        <tr>
+          <th scope="row" class="mono">{tech}</th>
+          <td>
+            <div class="cell">
+              <span class="bar" style={`--w:${(n / max) * 100}%`} aria-hidden="true"></span>
+              <span class="mono n">{n}<span class="of">/{max}</span></span>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .stack { padding: var(--space-5); }
+  .stack__head { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .stack__caption { font-size: var(--step--1); color: var(--text-muted); }
+  .stack__table { width: 100%; border-collapse: collapse; }
+  .stack__table th {
+    text-align: left;
+    font-weight: 400;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    padding: 0.3rem var(--space-3) 0.3rem 0;
+    white-space: nowrap;
+    width: 1%;
+  }
+  .stack__table td { padding: 0.3rem 0; }
+  .cell { display: flex; align-items: center; gap: var(--space-3); }
+  .stack__table tr + tr th, .stack__table tr + tr td { border-top: var(--rule) dashed var(--border); }
+  .bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) var(--w), var(--surface-2) var(--w));
+  }
+  .n { font-size: var(--step--2); color: var(--text); min-width: 2.2rem; text-align: right; }
+  .of { color: var(--text-faint); }
+</style>

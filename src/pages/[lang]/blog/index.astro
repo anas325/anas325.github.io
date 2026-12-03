@@ -1,0 +1,31 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import { getPosts } from '@/lib/content';
+import { langPaths, useTranslations, type Lang } from '@/i18n/utils';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+---
+
+<Base lang={lang} title={`${t.meta.blogTitle} — ${t.meta.siteTitle}`} description={t.meta.blogDescription}>
+  <div class="container page">
+    <header class="page-head">
+      <p class="label">{t.blog.label} / {t.nav.blog}</p>
+      <h1>{t.meta.blogTitle}</h1>
+      <p class="lead">{t.meta.blogDescription}</p>
+      <a class="rss mono" href={`/${lang}/rss.xml`}>{t.blog.rss} ↗</a>
+    </header>
+    <PostList lang={lang} posts={posts} headingLevel="h2" />
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-12); }
+  .page-head { margin-bottom: var(--space-8); }
+  .page-head h1 { margin-top: var(--space-3); }
+  .lead { margin-top: var(--space-4); color: var(--text-muted); max-width: 60ch; font-size: var(--step-1); line-height: var(--leading-snug); }
+  .rss { display: inline-block; margin-top: var(--space-4); font-size: var(--step--1); }
+</style>

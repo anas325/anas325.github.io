@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anas325.github.io/sitemap-index.xml

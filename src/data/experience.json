@@ -1,0 +1,41 @@
+{
+  "_comment": "Experience timeline, newest first. `bullets` are per language; null entries render as TODO placeholders. Dates are ISO (YYYY-MM); null means unknown (rendered as TODO).",
+  "items": [
+    {
+      "id": "danone",
+      "kind": "work",
+      "role": { "en": "AI Engineer Intern", "fr": "Stagiaire ingénieur IA" },
+      "org": "Danone",
+      "location": { "en": "Casablanca · Hybrid", "fr": "Casablanca · Hybride" },
+      "start": "2026-07",
+      "end": "2026-09",
+      "tags": [],
+      "bullets": { "en": [null, null, null], "fr": [null, null, null] }
+    },
+    {
+      "id": "anailynis",
+      "kind": "work",
+      "role": { "en": "Data Engineer Intern", "fr": "Stagiaire data engineer" },
+      "org": "Anailynis",
+      "location": { "en": null, "fr": null },
+      "start": "2025",
+      "end": "2025",
+      "tags": [],
+      "bullets": { "en": [null, null, null], "fr": [null, null, null] }
+    },
+    {
+      "id": "emsi",
+      "kind": "education",
+      "role": {
+        "en": "Engineering degree, Computer Engineering — AI & Data",
+        "fr": "Cycle ingénieur, génie informatique — IA & Data"
+      },
+      "org": "EMSI Casablanca",
+      "location": { "en": "Casablanca", "fr": "Casablanca" },
+      "start": "2022",
+      "end": "2027",
+      "tags": [],
+      "bullets": { "en": [null, null], "fr": [null, null] }
+    }
+  ]
+}

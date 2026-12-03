@@ -1,0 +1,38 @@
+---
+title: CDC Refiner
+tagline: A multi-agent LangGraph system that finds and resolves gaps in software specification documents.
+summary: >-
+  CDC Refiner improves software specification documents (cahiers des charges) before
+  development starts. A LangGraph workflow chains three steps: an agent detects gaps such as
+  missing requirements, ambiguities or contradictions; a RAG step tries to resolve each gap
+  from the available reference material; and whatever remains open goes to a human-in-the-loop
+  clarification round in a Streamlit UI. All agents run on a local gpt-oss:20b model through
+  Ollama. The refined document is exported with Quarto to Word. Quality is measured by an
+  evaluation harness that scores gap detection against annotated ground truth (precision and
+  recall), with a stakeholder simulator and JSONL golden tests, and every run can be inspected
+  in Trace Scope, a small HTML trace visualizer built for the project.
+order: 3
+featured: true
+stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Streamlit, Quarto, JSONL]
+layers: [models, dashboard]
+architecture: cdc
+highlights:
+  - title: Measured, not eyeballed
+    body: Gap detection is scored against annotated ground truth with precision and recall, so prompt and graph changes are compared on numbers rather than impressions.
+  - title: A simulated stakeholder for the human loop
+    body: The clarification step can be answered by a stakeholder simulator, which makes the full workflow, human loop included, runnable in automated tests.
+  - title: Golden tests in JSONL
+    body: Expected behaviour is pinned in JSONL golden cases that run on every change, catching regressions when prompts or models are swapped.
+  - title: Observability with Trace Scope
+    body: Run logs are rendered as an HTML trace, showing each agent step, its inputs and outputs, which makes multi-agent failures debuggable.
+  - title: Results
+    body: "TODO: add gap-detection precision / recall on your annotated set and the size of that set."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+## Notes
+
+<span class="todo">TODO: optional deeper write-up — gap taxonomy, retrieval corpus, how the graph decides when to escalate to a human, eval set construction.</span>

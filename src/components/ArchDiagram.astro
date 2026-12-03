@@ -1,0 +1,186 @@
+---
+/**
+ * Renders an Architecture (src/data/architectures.ts) as an inline SVG that
+ * uses the site's design tokens, plus a text description for screen readers
+ * and anyone who prefers reading the flow.
+ */
+import { architectures, loc, type ArchNode } from '@/data';
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  id: string;
+  lang: Lang;
+  title: string;
+}
+const { id, lang, title } = Astro.props;
+const t = useTranslations(lang);
+const arch = architectures[id];
+if (!arch) throw new Error(`Unknown architecture "${id}". Add it to src/data/architectures.ts.`);
+
+const CW = arch.colWidth ?? 150;
+const RH = arch.rowHeight ?? 84;
+const NW = CW - 32;
+const NH = 50;
+const PAD_X = 12;
+const PAD_TOP = 26; // room for lane labels
+const width = arch.cols * CW + PAD_X * 2;
+const height = arch.rows * RH + PAD_TOP;
+
+type Rect = { x: number; y: number; w: number; h: number };
+const rect = (n: ArchNode): Rect => {
+  const cs = n.colSpan ?? 1;
+  const rs = n.rowSpan ?? 1;
+  const w = cs * CW - (CW - NW);
+  const h = rs === 1 ? NH : rs * RH - (RH - NH);
+  return {
+    x: PAD_X + n.col * CW + (CW - NW) / 2,
+    y: PAD_TOP + n.row * RH + (RH - NH) / 2,
+    w,
+    h,
+  };
+};
+// Rough text-fit check (Inter ≈ 0.54em, JetBrains Mono = 0.6em) so long labels are caught at build time.
+for (const n of arch.nodes) {
+  const w = (n.colSpan ?? 1) * CW - (CW - NW) - 16;
+  const label = loc(n.label, lang);
+  const sub = loc(n.sub, lang);
+  if (label.length * 12.5 * 0.54 > w || sub.length * 10 * 0.6 > w) {
+    console.warn(`[ArchDiagram] "${id}" node "${n.id}" (${lang}) may overflow its box; shorten it or raise colWidth.`);
+  }
+}
+
+const rects = new Map(arch.nodes.map((n) => [n.id, rect(n)]));
+const byId = new Map(arch.nodes.map((n) => [n.id, n]));
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Orthogonal edge between two node rects. */
+const edgePath = (a: Rect, b: Rect) => {
+  // Horizontal flow
+  if (b.x >= a.x + a.w - 1 || a.x >= b.x + b.w - 1) {
+    const forward = b.x >= a.x + a.w - 1;
+    const x1 = forward ? a.x + a.w : a.x;
+    const x2 = forward ? b.x : b.x + b.w;
+    const yA = clamp(b.y + b.h / 2, a.y + 12, a.y + a.h - 12);
+    const yB = clamp(a.y + a.h / 2, b.y + 12, b.y + b.h - 12);
+    const y1 = a.h > NH ? yA : a.y + a.h / 2;
+    const y2 = b.h > NH ? yB : b.y + b.h / 2;
+    if (Math.abs(y1 - y2) < 1) return { d: `M${x1} ${y1} H${x2}`, lx: (x1 + x2) / 2, ly: y1 - 6 };
+    const mx = (x1 + x2) / 2;
+    return { d: `M${x1} ${y1} H${mx} V${y2} H${x2}`, lx: mx, ly: Math.min(y1, y2) - 6 };
+  }
+  // Vertical flow (overlapping columns)
+  const down = b.y > a.y;
+  const x = clamp((Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2, a.x + 10, a.x + a.w - 10);
+  const y1 = down ? a.y + a.h : a.y;
+  const y2 = down ? b.y : b.y + b.h;
+  return { d: `M${x} ${y1} V${y2}`, lx: x + 6, ly: (y1 + y2) / 2 };
+};
+
+const edges = arch.edges.map((e) => {
+  const a = rects.get(e.from);
+  const b = rects.get(e.to);
+  if (!a || !b) throw new Error(`Architecture "${id}": edge ${e.from} -> ${e.to} references an unknown node.`);
+  return { ...e, ...edgePath(a, b) };
+});
+
+const descId = `arch-desc-${id}`;
+const titleId = `arch-title-${id}`;
+---
+
+<figure class="arch">
+  <div class="arch__scroll" tabindex="0" role="region" aria-label={`${t.projects.architectureDesc}: ${title}`}>
+    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={titleId} aria-describedby={descId} class="arch__svg">
+      <title id={titleId}>{t.projects.architectureDesc}: {title}</title>
+      <defs>
+        <marker id={`ah-${id}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L8 4 L0 8 z" class="ah" />
+        </marker>
+      </defs>
+
+      {arch.lanes?.map((lane, i) => {
+        const y = PAD_TOP + lane.row * RH;
+        const h = (lane.rowSpan ?? 1) * RH;
+        return (
+          <g class="lane">
+            {i > 0 && <line x1={4} x2={width - 4} y1={y} y2={y} class="lane__rule" />}
+            <text x={PAD_X} y={y - (i === 0 ? 8 : -14)} class="lane__label">{loc(lane.label, lang).toUpperCase()}</text>
+            <rect x={0} y={y} width={width} height={h} class="lane__band" />
+          </g>
+        );
+      })}
+
+      <g class="edges">
+        {edges.map((e) => (
+          <>
+            <path d={e.d} class:list={['edge', { 'edge--dashed': e.dashed }]} marker-end={`url(#ah-${id})`} />
+            {e.label && <text x={e.lx} y={e.ly} text-anchor="middle" class="edge__label">{loc(e.label, lang)}</text>}
+          </>
+        ))}
+      </g>
+
+      {arch.nodes.map((n) => {
+        const r = rects.get(n.id)!;
+        const sub = loc(n.sub, lang);
+        const cy = r.y + r.h / 2;
+        return (
+          <g class={`node node--${n.kind ?? 'process'}`}>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="7" class="node__box" />
+            {n.kind === 'store' && <line x1={r.x + 8} x2={r.x + r.w - 8} y1={r.y + 6} y2={r.y + 6} class="node__lid" />}
+            <text x={r.x + 12} y={sub ? cy - 3 : cy + 4} class="node__label">{loc(n.label, lang)}</text>
+            {sub && <text x={r.x + 12} y={cy + 12} class="node__sub">{sub}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <details class="arch__text" id={descId}>
+    <summary class="mono">{t.diagram.textDesc}</summary>
+    <ul>
+      {arch.edges.map((e) => (
+        <li>
+          {loc(byId.get(e.from)!.label, lang)} → {loc(byId.get(e.to)!.label, lang)}
+          {e.label && <span class="mono"> ({loc(e.label, lang)})</span>}
+          {e.dashed && <span class="mono"> ({t.diagram.control})</span>}
+        </li>
+      ))}
+    </ul>
+  </details>
+</figure>
+
+<style>
+  .arch { margin: 0; }
+  .arch__scroll {
+    overflow-x: auto;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    padding: var(--space-4);
+  }
+  .arch__svg { width: 100%; min-width: 760px; height: auto; }
+
+  .lane__band { fill: transparent; }
+  .lane__rule { stroke: var(--border); stroke-dasharray: 3 4; }
+  .lane__label { fill: var(--text-faint); font: 500 10px var(--font-mono); letter-spacing: 0.08em; }
+
+  .edge { fill: none; stroke: var(--text-faint); stroke-width: 1.3; }
+  .edge--dashed { stroke-dasharray: 4 4; }
+  .ah { fill: var(--text-faint); }
+  .edge__label { fill: var(--accent); font: 500 10px var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+
+  .node__box { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1; }
+  .node__label { fill: var(--text); font: 600 12.5px var(--font-sans); }
+  .node__sub { fill: var(--text-muted); font: 400 10px var(--font-mono); }
+  .node__lid { stroke: var(--border-strong); }
+  .node--source .node__box { fill: var(--surface); }
+  .node--stream .node__box, .node--model .node__box { fill: var(--accent-soft); stroke: var(--accent); }
+  .node--meta .node__box { fill: transparent; stroke-dasharray: 4 3; }
+
+  .arch__text { margin-top: var(--space-3); font-size: var(--step--1); color: var(--text-muted); }
+  .arch__text summary { cursor: pointer; font-size: var(--step--2); color: var(--text-faint); }
+  .arch__text summary:hover { color: var(--text); }
+  .arch__text ul { margin-top: var(--space-2); padding-left: 1.1rem; columns: 2 16rem; }
+</style>

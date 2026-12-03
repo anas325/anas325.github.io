@@ -1,0 +1,36 @@
+---
+import { useTranslations, type Lang } from '@/i18n/utils';
+import { getSite } from '@/data';
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const site = getSite();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container foot">
+    <p class="mono">© {year} {site.name}</p>
+    <p>{t.footer.built}</p>
+    <ul class="links">
+      <li><a href={site.links.github} rel="me">GitHub</a></li>
+      <li><a href={site.links.linkedin} rel="me">LinkedIn</a></li>
+      <li><a href={`/${lang}/rss.xml`}>RSS</a></li>
+      <li><a href={site.links.repo}>{t.footer.source}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-gap);
+    border-top: var(--rule) solid var(--border);
+    padding-block: var(--space-8);
+    color: var(--text-faint);
+    font-size: var(--step--1);
+  }
+  .foot { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); align-items: center; }
+  .links { display: flex; gap: var(--space-4); list-style: none; padding: 0; margin-left: auto; }
+  .links a { color: var(--text-muted); text-decoration: none; }
+  .links a:hover { color: var(--accent); }
+  @media (max-width: 40rem) { .links { margin-left: 0; } }
+</style>

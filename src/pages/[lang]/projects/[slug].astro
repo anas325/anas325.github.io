@@ -1,0 +1,179 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import ArchDiagram from '@/components/ArchDiagram.astro';
+import ScreenshotPlaceholder from '@/components/ScreenshotPlaceholder.astro';
+import { getProjects, isTodo, type Project } from '@/lib/content';
+import { localePath, useTranslations, type Lang } from '@/i18n/utils';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => {
+    const alternates = Object.fromEntries(
+      projects.filter((p) => p.slug === project.slug).map((p) => [p.lang, p.href]),
+    );
+    return { params: { lang: project.lang, slug: project.slug }, props: { project, alternates } };
+  });
+}
+
+interface Props {
+  project: Project;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { project, alternates } = Astro.props;
+const lang = project.lang;
+const t = useTranslations(lang);
+const { data } = project;
+const { Content } = await render(project);
+const all = await getProjects(lang);
+const idx = all.findIndex((p) => p.slug === project.slug);
+const next = all[(idx + 1) % all.length];
+---
+
+<Base lang={lang} title={`${data.title} — ${t.meta.siteTitle}`} description={data.tagline} alternates={alternates} type="article">
+  <article class="container project">
+    <a class="back mono" href={localePath(lang, 'projects')}>← {t.projects.back}</a>
+
+    <header class="head">
+      <p class="label">
+        P-{String(idx + 1).padStart(2, '0')}{data.context && <> · {data.context}</>}{data.year && <> · {data.year}</>}
+      </p>
+      <h1>{data.title}</h1>
+      <p class="tagline">{data.tagline}</p>
+      <ul class="links">
+        <li>
+          {data.links.github ? (
+            <a class="btn" href={data.links.github}>{t.projects.github} ↗</a>
+          ) : (
+            <span class="btn btn--todo" aria-disabled="true">{t.projects.github} <span class="todo">{t.projects.linkTodo}</span></span>
+          )}
+        </li>
+        <li>
+          {data.links.demo ? (
+            <a class="btn" href={data.links.demo}>{t.projects.demo} ↗</a>
+          ) : (
+            <span class="btn btn--todo" aria-disabled="true">{t.projects.demo} <span class="todo">{t.projects.linkTodo}</span></span>
+          )}
+        </li>
+      </ul>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <section aria-labelledby="summary">
+          <h2 id="summary" class="label sub">{t.projects.summary}</h2>
+          <p class="summary">{data.summary}</p>
+        </section>
+
+      </div>
+      <aside class="side" aria-label={t.projects.stack}>
+        <div class="panel side__box">
+          <h2 class="label">{t.projects.stack}</h2>
+          <ul class="chips">
+            {data.stack.map((s) => <li class="chip">{s}</li>)}
+          </ul>
+        </div>
+        {data.layers.length > 0 && (
+          <div class="panel side__box">
+            <h2 class="label">{t.projects.layers}</h2>
+            <ul class="layers mono">
+              {(['sources', 'kafka', 'spark', 'lake', 'models', 'dashboard'] as const).map((l) => (
+                <li class:list={{ on: data.layers.includes(l) }}>
+                  <span class="tick" aria-hidden="true">{data.layers.includes(l) ? '■' : '□'}</span>
+                  {t.layers[l]}
+                  <span class="visually-hidden">{data.layers.includes(l) ? '✓' : '—'}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <section aria-labelledby="architecture" class="block">
+      <h2 id="architecture" class="label sub">{t.projects.architecture}</h2>
+      <ArchDiagram id={data.architecture} lang={lang} title={data.title} />
+    </section>
+
+    <div class="layout layout--rest">
+      <div class="main">
+        <section aria-labelledby="highlights" class="block">
+          <h2 id="highlights" class="label sub">{t.projects.highlights}</h2>
+          <ol class="highlights">
+            {data.highlights.map((h, i) => (
+              <li>
+                <span class="hl__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{h.title}</h3>
+                  {isTodo(h.body) ? <p><span class="todo">{h.body}</span></p> : <p>{h.body}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="screenshot" class="block">
+          <h2 id="screenshot" class="label sub">{t.projects.screenshot}</h2>
+          <ScreenshotPlaceholder label={t.projects.screenshotTodo} src={data.screenshot} alt={data.screenshotAlt} />
+        </section>
+
+        <div class="prose block">
+          <Content />
+        </div>
+      </div>
+
+
+    </div>
+
+    {next && next.slug !== project.slug && (
+      <nav class="next" aria-label={t.projects.all}>
+        <span class="label">{t.projects.next}</span>
+        <a href={next.href}>{next.data.title} →</a>
+      </nav>
+    )}
+  </article>
+</Base>
+
+<style>
+  .project { padding-top: var(--space-8); }
+  .back { font-size: var(--step--1); text-decoration: none; color: var(--text-muted); }
+  .back:hover { color: var(--accent); }
+  .head { padding-block: var(--space-8); border-bottom: var(--rule) solid var(--border); }
+  .head h1 { margin-top: var(--space-3); font-size: var(--step-5); letter-spacing: -0.035em; }
+  .tagline { margin-top: var(--space-4); font-size: var(--step-1); color: var(--text-muted); max-width: 52ch; line-height: var(--leading-snug); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; margin-top: var(--space-6); }
+  .btn--todo { color: var(--text-muted); cursor: default; }
+  .btn--todo:hover { border-color: var(--border-strong); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-12); margin-top: var(--space-10); }
+  .sub { display: block; margin-bottom: var(--space-4); padding-bottom: var(--space-2); border-bottom: var(--rule) solid var(--border); }
+  .block { margin-top: var(--space-12); }
+  .summary { font-size: var(--step-1); line-height: 1.6; max-width: 65ch; }
+
+  .highlights { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
+  .highlights li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-3); }
+  .hl__n { color: var(--accent); font-size: var(--step--1); padding-top: 0.15rem; }
+  .highlights h3 { font-size: var(--step-0); font-weight: 600; letter-spacing: -0.01em; }
+  .highlights p { margin-top: var(--space-1); color: var(--text-muted); max-width: 65ch; }
+
+  .side { display: flex; flex-direction: column; gap: var(--space-4); position: sticky; top: 5rem; align-self: start; }
+  .side__box { padding: var(--space-5); }
+  .side__box h2 { margin-bottom: var(--space-3); font-size: var(--step--2); }
+  .layers { list-style: none; padding: 0; font-size: var(--step--1); color: var(--text-faint); display: grid; gap: var(--space-1); }
+  .layers .on { color: var(--text); }
+  .layers .on .tick { color: var(--accent); }
+  .tick { display: inline-block; width: 1.25rem; }
+
+  .next { display: flex; gap: var(--space-4); align-items: baseline; margin-top: var(--space-16); padding-top: var(--space-6); border-top: var(--rule) solid var(--border); }
+  .next a { font-size: var(--step-1); font-weight: 600; text-decoration: none; }
+
+  .layout--rest { margin-top: 0; }
+  .layout--rest .main { max-width: 48rem; }
+  .layout--rest { grid-template-columns: 1fr; }
+
+  @media (max-width: 64rem) {
+    .layout { grid-template-columns: 1fr; gap: var(--space-8); }
+    .side { position: static; order: -1; flex-direction: row; flex-wrap: wrap; }
+    .side__box { flex: 1 1 16rem; }
+  }
+</style>

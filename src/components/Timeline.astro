@@ -1,0 +1,107 @@
+---
+import { getExperience } from '@/data';
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const items = getExperience(lang);
+
+const fmt = (iso: string | null) => {
+  if (!iso) return null;
+  const [y, m] = iso.split('-');
+  if (!m) return y;
+  const d = new Date(Date.UTC(Number(y), Number(m) - 1, 1));
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+};
+const range = (s: string | null, e: string | null) => {
+  const a = fmt(s);
+  const b = fmt(e);
+  if (a && b && a === b) return [a];
+  return [a ?? '?', b ?? '?'];
+};
+---
+
+<ol class="timeline">
+  {items.map((item) => (
+    <li class={`tl tl--${item.kind}`}>
+      <div class="tl__when mono">
+        <span class="tl__range">
+          {range(item.start, item.end).map((d, i) => (
+            <>{i > 0 && ' – '}<span class="nowrap">{d}</span></>
+          ))}
+        </span>
+        <span class="tl__kind label">{item.kind === 'work' ? t.experience.work : t.experience.education}</span>
+      </div>
+      <div class="tl__rail" aria-hidden="true"><span class="tl__dot"></span></div>
+      <div class="tl__body">
+        <h3 class="tl__role">{item.role}</h3>
+        <p class="tl__org">
+          <span>{item.org}</span>
+          <span class="tl__loc">{item.location ?? <span class="todo">TODO</span>}</span>
+        </p>
+        <ul class="tl__bullets">
+          {item.bullets.map((b) => (
+            <li>{b ?? <span class="todo">{t.experience.todoBullet}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline { list-style: none; padding: 0; }
+  .tl {
+    display: grid;
+    grid-template-columns: 11rem 1.5rem 1fr;
+    gap: 0 var(--space-4);
+  }
+  .tl__when {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+    padding-top: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .tl__kind { font-size: var(--step--2); }
+  .nowrap { white-space: nowrap; }
+  .tl__rail { position: relative; display: flex; justify-content: center; }
+  .tl__rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl:first-child .tl__rail::before { top: 0.6rem; }
+  .tl:last-child .tl__rail::before { bottom: auto; height: 0.6rem; }
+  .tl__dot {
+    position: relative;
+    margin-top: 0.4rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .tl--education .tl__dot { border-color: var(--text-faint); border-radius: 2px; }
+  .tl__body { padding-bottom: var(--space-10); }
+  .tl__role { font-size: var(--step-1); }
+  .tl__org { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); color: var(--text-muted); }
+  .tl__org > span:first-child { color: var(--text); font-weight: 500; }
+  .tl__loc { font-family: var(--font-mono); font-size: var(--step--1); padding-top: 0.1rem; }
+  .tl__bullets { margin-top: var(--space-3); padding-left: 1.1rem; color: var(--text-muted); font-size: var(--step--1); }
+  .tl__bullets li + li { margin-top: var(--space-2); }
+  .tl__bullets li::marker { color: var(--text-faint); }
+
+  @media (max-width: 40rem) {
+    .tl { grid-template-columns: 1.25rem 1fr; gap: 0 var(--space-3); }
+    .tl__when { grid-column: 2; grid-row: 1; flex-direction: row; align-items: baseline; text-align: left; gap: var(--space-3); margin-bottom: var(--space-1); }
+    .tl__rail { grid-column: 1; grid-row: 1 / span 2; }
+    .tl__body { grid-column: 2; }
+  }
+</style>

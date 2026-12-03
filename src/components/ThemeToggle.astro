@@ -1,0 +1,53 @@
+---
+import { useTranslations, type Lang } from '@/i18n/utils';
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  class="icon-btn theme-toggle"
+  data-label-light={t.nav.themeToLight}
+  data-label-dark={t.nav.themeToDark}
+  aria-label={t.nav.themeToLight}
+>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle .moon { display: none; }
+  :global([data-theme='light']) .theme-toggle .sun { display: none; }
+  :global([data-theme='light']) .theme-toggle .moon { display: block; }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.theme-toggle');
+  const root = document.documentElement;
+
+  function sync() {
+    const isDark = root.getAttribute('data-theme') !== 'light';
+    buttons.forEach((b) => {
+      b.setAttribute('aria-label', (isDark ? b.dataset.labelLight : b.dataset.labelDark) ?? '');
+    });
+  }
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        /* storage unavailable (private mode, blocked cookies): theme still applies for this page */
+      }
+      sync();
+    }),
+  );
+  sync();
+</script>

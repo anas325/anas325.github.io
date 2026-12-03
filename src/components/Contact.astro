@@ -1,0 +1,55 @@
+---
+import { getSite } from '@/data';
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const site = getSite();
+const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const rows = [
+  { key: t.contact.email, href: site.email ? `mailto:${site.email}` : null, text: site.email },
+  { key: t.contact.linkedin, href: site.links.linkedin, text: display(site.links.linkedin) },
+  { key: t.contact.github, href: site.links.github, text: display(site.links.github) },
+  { key: t.contact.cv, href: site.cvUrl, text: site.cvUrl ? 'PDF' : null },
+];
+---
+
+<div class="contact">
+  <p class="contact__lead">{t.contact.lead}</p>
+  <dl class="contact__list panel">
+    {rows.map((r) => (
+      <div class="row">
+        <dt class="label">{r.key}</dt>
+        <dd class="mono">
+          {r.href ? (
+            <a href={r.href} rel={r.href.startsWith('http') ? 'me noopener' : undefined}>{r.text} <span aria-hidden="true">↗</span></a>
+          ) : (
+            <span class="todo">{t.contact.todo}</span>
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-8); align-items: start; }
+  .contact__lead { font-size: var(--step-1); color: var(--text-muted); max-width: 30ch; line-height: var(--leading-snug); }
+  .contact__list { overflow: hidden; }
+  .row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+  }
+  .row + .row { border-top: var(--rule) solid var(--border); }
+  .row dd { font-size: var(--step--1); min-width: 0; overflow-wrap: anywhere; }
+  .row a { text-decoration: none; }
+  .row a:hover { text-decoration: underline; }
+  @media (max-width: 48rem) {
+    .contact { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; gap: var(--space-1); }
+  }
+</style>

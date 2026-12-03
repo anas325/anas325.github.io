@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import { getPosts, slugifyTag, type Post } from '@/lib/content';
+import { formatDate, localePath, useTranslations, type Lang } from '@/i18n/utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => {
+    // Translations share a filename; fall back to the other language's blog index.
+    const alternates = Object.fromEntries(
+      (['en', 'fr'] as const).map((l) => [
+        l,
+        posts.find((p) => p.lang === l && p.slug === post.slug)?.href ?? localePath(l, 'blog'),
+      ]),
+    );
+    return { params: { lang: post.lang, slug: post.slug }, props: { post, alternates } };
+  });
+}
+
+interface Props {
+  post: Post;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { post, alternates } = Astro.props;
+const lang = post.lang;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+const { data } = post;
+---
+
+<Base lang={lang} title={`${data.title} — ${t.meta.siteTitle}`} description={data.description} alternates={alternates} type="article">
+  <article class="container post">
+    <a class="back mono" href={localePath(lang, 'blog')}>← {t.blog.back}</a>
+    <header class="head">
+      <dl class="meta mono">
+        <div><dt class="visually-hidden">{t.blog.published}</dt><dd><time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, lang)}</time></dd></div>
+        {data.updatedDate && (
+          <div><dt>{t.blog.updated}</dt><dd><time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate, lang)}</time></dd></div>
+        )}
+        <div><dt class="visually-hidden">{t.blog.readingTime}</dt><dd>{post.minutes} {t.blog.readingTime}</dd></div>
+      </dl>
+      <h1>{data.title}</h1>
+      <p class="desc">{data.description}</p>
+      {data.tags.length > 0 && (
+        <ul class="chips" aria-label={t.blog.tags}>
+          {data.tags.map((tag) => (
+            <li><a class="chip chip--link" href={localePath(lang, `blog/tags/${slugifyTag(tag)}`)}>#{tag}</a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post { padding-top: var(--space-8); max-width: calc(var(--container-prose) + var(--gutter) * 2); }
+  .back { font-size: var(--step--1); text-decoration: none; color: var(--text-muted); }
+  .back:hover { color: var(--accent); }
+  .head { padding-block: var(--space-8); margin-bottom: var(--space-8); border-bottom: var(--rule) solid var(--border); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--step--1); color: var(--text-faint); }
+  .meta div { display: flex; gap: var(--space-2); }
+  .head h1 { margin-top: var(--space-4); }
+  .desc { margin-block: var(--space-4) var(--space-5); color: var(--text-muted); font-size: var(--step-1); line-height: var(--leading-snug); }
+  .chip--link { text-decoration: none; display: inline-block; }
+  .chip--link:hover { color: var(--accent); border-color: var(--accent); }
+</style>

@@ -1,0 +1,39 @@
+---
+title: CDC Refiner
+tagline: Un système multi-agents LangGraph qui détecte et comble les lacunes des cahiers des charges.
+summary: >-
+  CDC Refiner améliore les cahiers des charges logiciels avant le début du développement.
+  Un workflow LangGraph enchaîne trois étapes : un agent repère les lacunes (exigences
+  manquantes, ambiguïtés, contradictions) ; une étape RAG tente de résoudre chacune d’elles
+  à partir de la documentation de référence ; ce qui reste ouvert part en clarification
+  auprès d’un humain, dans une interface Streamlit. Tous les agents tournent sur un modèle
+  local gpt-oss:20b via Ollama, et le document affiné est exporté en Word avec Quarto.
+  La qualité est mesurée par un banc d’évaluation qui compare la détection des lacunes à une
+  vérité terrain annotée (précision et rappel), avec un simulateur de parties prenantes et des
+  tests golden en JSONL ; chaque exécution peut être inspectée dans Trace Scope, un
+  visualiseur de traces HTML développé pour le projet.
+order: 3
+featured: true
+stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Streamlit, Quarto, JSONL]
+layers: [models, dashboard]
+architecture: cdc
+highlights:
+  - title: Mesuré, pas jugé à l’œil
+    body: La détection des lacunes est évaluée en précision et rappel sur une vérité terrain annotée ; chaque modification de prompt ou de graphe se compare sur des chiffres, pas sur des impressions.
+  - title: Un client simulé pour la boucle humaine
+    body: L’étape de clarification peut être prise en charge par un simulateur de parties prenantes, ce qui rend le workflow complet, boucle humaine comprise, exécutable en tests automatisés.
+  - title: Des tests golden en JSONL
+    body: Le comportement attendu est figé dans des cas golden en JSONL, rejoués à chaque modification pour détecter les régressions lors d’un changement de prompt ou de modèle.
+  - title: Observabilité avec Trace Scope
+    body: Les journaux d’exécution sont rendus sous forme de trace HTML, étape par étape, avec les entrées et sorties de chaque agent, ce qui rend les erreurs multi-agents débogables.
+  - title: Résultats
+    body: "TODO : ajouter la précision et le rappel de la détection des lacunes sur votre jeu annoté, ainsi que sa taille."
+links:
+  github: null
+  demo: null
+screenshot: null
+---
+
+## Notes
+
+<span class="todo">TODO : rédaction plus détaillée (facultative) — typologie des lacunes, corpus de recherche, critères d’escalade vers l’humain, construction du jeu d’évaluation.</span>
