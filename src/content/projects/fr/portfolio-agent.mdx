@@ -28,7 +28,7 @@ highlights:
   - title: Des réponses sourcées et sûres à afficher
     body: Le modèle doit citer chaque fait par un identifiant de source. Le navigateur échappe tout d’abord et ne transforme en liens que les identifiants existants ; le modèle ne peut donc ni injecter de balises ni inventer d’URL. Les logs gardent les temps de réponse et le fournisseur utilisé, jamais les questions.
   - title: Évalué, pas jugé à l’œil
-    body: 29 questions de référence en anglais et en français vérifient les faits, les citations, la langue de réponse, les refus et l’injection de prompt, avec 13 tests unitaires sur la bascule, les délais, la limite de débit et le CORS. L’évaluation est relancée après chaque déploiement du site, car un nouveau contenu change ce que sait l’agent.
+    body: 29 questions de référence en anglais et en français vérifient les faits, les citations, la langue de réponse, les refus et l’injection de prompt, avec 16 tests unitaires sur la bascule, les délais, la limite de débit, le CORS et le blocage des fuites. Le premier passage en production a obtenu 24/29 et révélé que le modèle recopiait son propre prompt ; un garde-fou en sortie et des corrections du prompt l’ont porté à 28/29 (décembre 2026). L’évaluation est relancée après chaque déploiement du site.
 links:
   github: https://github.com/anas325/anas325.github.io/tree/main/worker
   demo: null

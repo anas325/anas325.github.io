@@ -67,6 +67,9 @@ export function mount(root: HTMLElement) {
           text += evt.text;
           answer.innerHTML = renderAnswer(text, sources, lang);
           scrollToEnd();
+        } else if (evt.type === 'retract') {
+          text = evt.text;
+          answer.innerHTML = renderAnswer(text, {}, lang);
         } else if (evt.type === 'error') {
           if (evt.code === 'interrupted' && text) answer.insertAdjacentHTML('beforeend', `<p class="msg__note">${strings.errors.interrupted}</p>`);
           else showError(answer, evt.code);

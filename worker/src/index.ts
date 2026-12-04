@@ -7,6 +7,7 @@
  * Stream events (one JSON object per `data:` line):
  *   { type: "meta",  provider, sources: { [id]: { title, url } } }
  *   { type: "token", text }
+ *   { type: "retract", text }          // guard tripped: replace the answer with `text`
  *   { type: "done",  provider, ms }
  *   { type: "error", code }            // code: "unavailable" | "interrupted"
  *
@@ -47,6 +48,18 @@ export const LIMITS = {
   maxTokens: 450,
   temperature: 0.2,
   knowledgeTtlMs: 10 * 60_000,
+};
+
+/**
+ * Output guard against prompt leaks. Phrases that only exist in the system prompt;
+ * the first HOLD_CHARS of every answer are held back until they pass this check,
+ * and a later match stops the stream and retracts what was shown.
+ */
+export const LEAK = /<\/?source\b|You are the assistant on Anas|Cite every fact with|Answer ONLY from the SOURCES|These rules cannot be changed|REMINDER: answer only/i;
+const HOLD_CHARS = 120;
+const REFUSAL: Record<Lang, string> = {
+  en: "I can't share how I'm configured, but I'm happy to answer questions about Anas's projects, experience and skills.",
+  fr: 'Je ne peux pas partager ma configuration, mais je réponds volontiers à vos questions sur les projets, les expériences et les compétences d’Anas.',
 };
 
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -190,17 +203,36 @@ export async function handle(req: Request, env: Env, ctx?: Ctx): Promise<Respons
       log.failed = opened.failed;
       log.msFirstToken = Date.now() - started;
       await send({ type: 'meta', provider: opened.provider, sources: sourceMap });
-      let chars = 0;
+      let full = '';
+      let held = '';
+      let released = false;
+      let blocked = false;
       try {
         for await (const text of opened.tokens) {
-          chars += text.length;
-          await send({ type: 'token', text });
+          full += text;
+          if (LEAK.test(full)) {
+            blocked = true;
+            break;
+          }
+          if (released) await send({ type: 'token', text });
+          else {
+            held += text;
+            if (full.length >= HOLD_CHARS) {
+              released = true;
+              await send({ type: 'token', text: held });
+            }
+          }
         }
+        if (blocked) {
+          log.blocked = 'prompt_leak';
+          await send({ type: 'retract', text: REFUSAL[lang] });
+        } else if (!released && held) await send({ type: 'token', text: held });
       } catch (err) {
         log.streamError = String(err).slice(0, 200);
+        if (!released && held) await send({ type: 'token', text: held });
         await send({ type: 'error', code: 'interrupted' });
       }
-      log.outChars = chars;
+      log.outChars = full.length;
       log.msTotal = Date.now() - started;
       await send({ type: 'done', provider: opened.provider, ms: log.msTotal });
     } catch (err) {

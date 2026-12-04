@@ -13,6 +13,7 @@ export type Sources = Record<string, { title: string; url: string }>;
 export type AgentEvent =
   | { type: 'meta'; provider: string; sources: Sources }
   | { type: 'token'; text: string }
+  | { type: 'retract'; text: string }
   | { type: 'done'; provider: string; ms: number }
   | { type: 'error'; code: 'unavailable' | 'interrupted' };
 

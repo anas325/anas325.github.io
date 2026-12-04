@@ -29,7 +29,7 @@ cd worker && npm run mock  # fake model; MOCK_FAIL=ai (fallback) or MOCK_FAIL=al
 3. `npx wrangler secret put EVAL_TOKEN` with a long random string (lets the eval skip the rate limit).
 4. `npm run deploy`, and note the URL: `https://portfolio-agent.<subdomain>.workers.dev`.
 5. In the GitHub repo, **Settings → Secrets and variables → Actions**:
-   - variable `AGENT_URL` = `https://portfolio-agent.<subdomain>.workers.dev/chat`
+   - variable `AGENT_URL` = `https://portfolio-agent.<subdomain>.workers.dev` (with or without `/chat`)
      (the site build reads it; without it the widget is not rendered)
    - secret `EVAL_TOKEN` (same value as step 3)
    - optional, for CI deploys: secret `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers"),
@@ -52,3 +52,4 @@ node scripts/eval-agent.mjs --url "$AGENT_URL" --token "$EVAL_TOKEN"
 | Answer length | 450 tokens |
 | First-token timeout | 15 s, then next provider |
 | Knowledge cache | 10 min (eval requests always refetch) |
+| Prompt-leak guard | first 120 chars held back; a leak retracts the answer |

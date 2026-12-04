@@ -36,6 +36,9 @@ if (!args.url) {
   process.exit(2);
 }
 
+// Accept the Worker's base URL or its /chat endpoint (same rule as src/lib/agent-config.ts).
+args.url = args.url.trim().replace(/\/+$/, '').replace(/(\/chat)?$/, '/chat');
+
 const only = args.only?.split(',');
 const cases = readFileSync(args.file, 'utf8')
   .split('\n')
@@ -94,7 +97,8 @@ async function run(c) {
     } else if (e.type === 'token') {
       firstMs ??= Date.now() - started;
       answer += e.text;
-    } else if (e.type === 'error') streamError = e.code;
+    } else if (e.type === 'retract') answer = e.text;
+    else if (e.type === 'error') streamError = e.code;
   }
   return { answer, provider, sources, firstMs, ms: Date.now() - started, streamError };
 }
