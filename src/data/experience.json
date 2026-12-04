@@ -10,18 +10,40 @@
       "start": "2026-07",
       "end": "2026-09",
       "tags": [],
-      "bullets": { "en": [null, null, null], "fr": [null, null, null] }
+      "bullets": {
+        "en": [
+          "Built a fleet-compliance audit pipeline on truck photos (licence-plate extraction + side underrun-bar detection). Benchmarked vision-language models (Gemma, MiniCPM-V) against a YOLO + EasyOCR pipeline, which won at 87% plate accuracy, with rapidfuzz fuzzy matching.",
+          "Built a LangGraph multi-agent system that refines specification documents (cahiers des charges): gap detection, RAG-based resolution and human-in-the-loop questions, backed by an eval harness (annotated ground truth, simulated stakeholder) and four test layers.",
+          "Designed a star-schema Power BI model for milk collection (volumes, quality, producer payments, loans), with YTD, fortnightly and rolling-average DAX measures and event bands built in Deneb/Vega-Lite."
+        ],
+        "fr": [
+          "Pipeline d'audit de conformité de la flotte à partir de photos de camions (extraction des plaques + détection des barres anti-encastrement latérales). Benchmark de modèles vision-langage (Gemma, MiniCPM-V) face à un pipeline YOLO + EasyOCR, retenu avec 87 % de précision sur les plaques, et rapprochement flou via rapidfuzz.",
+          "Système multi-agents LangGraph pour affiner des cahiers des charges : détection de lacunes, résolution par RAG et questions aux parties prenantes (human-in-the-loop), avec un harnais d'évaluation (vérité terrain annotée, parties prenantes simulées) et quatre niveaux de tests.",
+          "Modèle Power BI en étoile pour le suivi de la collecte laitière (volumes, qualité, recettes producteurs, prêts), avec mesures DAX (cumul annuel, quinzaines, moyennes glissantes) et bandes d'événements en Deneb/Vega-Lite."
+        ]
+      }
     },
     {
       "id": "anailynis",
       "kind": "work",
       "role": { "en": "Data Engineer Intern", "fr": "Stagiaire data engineer" },
       "org": "Anailynis",
-      "location": { "en": null, "fr": null },
-      "start": "2025",
-      "end": "2025",
+      "location": { "en": "Casablanca · hybrid", "fr": "Casablanca · hybride" },
+      "start": "2025-06",
+      "end": "2025-09",
       "tags": [],
-      "bullets": { "en": [null, null, null], "fr": [null, null, null] }
+      "bullets": {
+        "en": [
+          "Built Python/Scrapy scrapers ingesting financial data from institutional sources (Bank Al-Maghrib, ASFIM), scheduled with Airflow.",
+          "Added statistical data-quality checks (z-score thresholds, cross-source reconciliation), cutting anomalies by ~35% across 500K+ rows.",
+          "Designed and loaded a star-schema warehouse (SSIS) feeding Power BI dashboards."
+        ],
+        "fr": [
+          "Scrapers Python/Scrapy pour collecter des données financières de sources institutionnelles (Bank Al-Maghrib, ASFIM), planifiés avec Airflow.",
+          "Contrôles qualité statistiques (seuils z-score, rapprochement inter-sources) réduisant les anomalies d'environ 35 % sur plus de 500 000 lignes.",
+          "Conception et alimentation d'un entrepôt en étoile (SSIS) alimentant des tableaux de bord Power BI."
+        ]
+      }
     },
     {
       "id": "emsi",
@@ -35,7 +57,16 @@
       "start": "2022",
       "end": "2027",
       "tags": [],
-      "bullets": { "en": [null, null], "fr": [null, null] }
+      "bullets": {
+        "en": [
+          "Computer Engineering, AI & Data track. Capstone (PFA): an intelligent financial-monitoring system for the Casablanca Stock Exchange.",
+          "Big Data project: a press-article analytics platform (Scrapy, Kafka, MinIO, Spark, Airflow, Great Expectations, Metabase) on a full medallion architecture."
+        ],
+        "fr": [
+          "Génie informatique, filière IA & Data. PFA : système de veille financière intelligente pour la Bourse de Casablanca.",
+          "Projet Big Data : plateforme d'analyse d'articles de presse (Scrapy, Kafka, MinIO, Spark, Airflow, Great Expectations, Metabase) en architecture médaillon."
+        ]
+      }
     }
   ]
 }

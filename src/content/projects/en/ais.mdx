@@ -3,21 +3,25 @@ title: AIS Maritime Traffic Platform
 tagline: Live and historical ship traffic around Tanger Med and the Strait of Gibraltar.
 summary: >-
   The AIS Maritime Traffic Platform tracks vessels around Tanger Med and the Strait of
-  Gibraltar from their AIS broadcasts. A producer reads the AIS websocket feed and publishes
-  positions to Kafka, which serves two paths. The streaming path uses Spark Streaming to
-  feed a live traffic dashboard. The batch path lands raw messages in a Bronze lake, where
-  Airflow-scheduled Spark jobs enrich them with weather and port data into Silver; dbt then
-  builds Gold models that power the historical views of the dashboard.
+  Gibraltar from their AIS broadcasts. A producer reads the aisstream.io websocket feed and
+  publishes messages to Kafka, which serves two paths. On the hot path, Spark Structured
+  Streaming parses positions, geofences them against nearby ports and writes PostgreSQL serving
+  tables that a Grafana dashboard reads live. On the cold path, a consumer lands raw messages in
+  a Bronze layer on MinIO and Delta Lake; Spark batch jobs build Silver, and dbt builds the Gold
+  models (vessel and port dimensions, position and daily port-traffic facts). Weather and port
+  data come from an Airflow-scheduled job that feeds the same Bronze and Silver layers.
+context: Personal project
+year: "2026"
 order: 2
 featured: true
-stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, Data lake]
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, MinIO + Delta Lake, PostgreSQL, Grafana]
 layers: [sources, kafka, spark, lake, dashboard]
 architecture: ais
 highlights:
   - title: One topic, two paths
     body: Kafka is the single entry point; the streaming and batch paths consume the same topic independently, so the live view never waits on batch jobs and batch can be re-run from Bronze.
   - title: Enrichment happens in batch, not in the stream
-    body: Weather and port API calls are slow and rate-limited, so they run in Airflow-scheduled Spark jobs between Bronze and Silver instead of inside the streaming query.
+    body: Weather and port API calls are slow and rate-limited, so an Airflow-scheduled Python job lands them in Bronze and Silver; the streaming query only joins the Silver ports table for its 5 km geofence.
   - title: dbt for the Gold layer
     body: Business-facing models (traffic per zone, port activity) are SQL in dbt, versioned and testable, rather than logic buried inside Spark jobs.
   - title: Results

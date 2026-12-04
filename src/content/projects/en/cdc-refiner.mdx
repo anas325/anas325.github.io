@@ -5,15 +5,17 @@ summary: >-
   CDC Refiner improves software specification documents (cahiers des charges) before
   development starts. A LangGraph workflow chains three steps: an agent detects gaps such as
   missing requirements, ambiguities or contradictions; a RAG step tries to resolve each gap
-  from the available reference material; and whatever remains open goes to a human-in-the-loop
+  from the document's annexes, indexed in Chroma; and whatever remains open goes to a human-in-the-loop
   clarification round in a Streamlit UI. All agents run on a local gpt-oss:20b model through
   Ollama. The refined document is exported with Quarto to Word. Quality is measured by an
   evaluation harness that scores gap detection against annotated ground truth (precision and
   recall), with a stakeholder simulator and JSONL golden tests, and every run can be inspected
   in Trace Scope, a small HTML trace visualizer built for the project.
+context: Built during AI Engineer internship at Danone
+year: "2026"
 order: 3
 featured: true
-stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Streamlit, Quarto, JSONL]
+stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Chroma, Streamlit, Quarto, JSONL]
 layers: [models, dashboard]
 architecture: cdc
 highlights:

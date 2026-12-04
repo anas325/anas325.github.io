@@ -3,22 +3,26 @@ title: Plateforme de trafic maritime AIS
 tagline: Le trafic des navires autour de Tanger Med et du détroit de Gibraltar, en direct et en historique.
 summary: >-
   La plateforme suit les navires autour de Tanger Med et du détroit de Gibraltar à partir de
-  leurs messages AIS. Un producteur lit le flux AIS par websocket et publie les positions dans
-  Kafka, qui alimente deux chemins. Le chemin streaming s’appuie sur Spark Streaming pour
-  alimenter un tableau de bord du trafic en direct. Le chemin batch dépose les messages bruts
-  dans une couche Bronze ; des jobs Spark planifiés par Airflow les enrichissent avec des
-  données météo et portuaires vers la couche Silver, puis dbt construit les modèles Gold qui
-  servent les vues historiques du tableau de bord.
+  leurs messages AIS. Un producteur lit le flux websocket d’aisstream.io et publie les messages
+  dans Kafka, qui alimente deux chemins. Sur le chemin chaud, Spark Structured Streaming décode
+  les positions, les géolocalise par rapport aux ports proches et écrit des tables de service
+  PostgreSQL qu’un tableau de bord Grafana lit en direct. Sur le chemin froid, un consommateur
+  dépose les messages bruts dans une couche Bronze sur MinIO et Delta Lake ; des jobs Spark batch
+  construisent la couche Silver, puis dbt les modèles Gold (dimensions navires et ports, faits de
+  positions et de trafic portuaire quotidien). Les données météo et portuaires proviennent d’un
+  job planifié par Airflow qui alimente les mêmes couches Bronze et Silver.
+context: Projet personnel
+year: "2026"
 order: 2
 featured: true
-stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, Data lake]
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, MinIO + Delta Lake, PostgreSQL, Grafana]
 layers: [sources, kafka, spark, lake, dashboard]
 architecture: ais
 highlights:
   - title: Un topic, deux chemins
     body: Kafka est le point d’entrée unique ; les chemins streaming et batch consomment le même topic indépendamment, si bien que la vue en direct n’attend jamais le batch, et que le batch peut être rejoué depuis Bronze.
   - title: L’enrichissement se fait en batch, pas dans le flux
-    body: Les appels aux API météo et portuaires sont lents et limités en débit ; ils tournent donc dans des jobs Spark planifiés par Airflow entre Bronze et Silver, et non dans la requête de streaming.
+    body: Les appels aux API météo et portuaires sont lents et limités en débit ; un job Python planifié par Airflow les dépose donc en Bronze puis en Silver, et la requête de streaming se contente de joindre la table Silver des ports pour son géorepérage de 5 km.
   - title: dbt pour la couche Gold
     body: Les modèles métier (trafic par zone, activité portuaire) sont écrits en SQL dans dbt, versionnés et testables, plutôt que noyés dans le code Spark.
   - title: Résultats

@@ -2,29 +2,32 @@
 title: BVC Financial Intelligence
 tagline: Un système de recherche qui relie l’actualité aux variations de cours à la Bourse de Casablanca.
 summary: >-
-  BVC Financial Intelligence collecte les actualités financières et les cours quotidiens de la
-  Bourse de Casablanca, les fait transiter par Kafka vers un data lake MinIO organisé en couches
-  Bronze, Silver et Gold, puis les transforme avec PySpark vers PostgreSQL (séries temporelles et
-  features) et Neo4j (relations entre articles, sociétés et valeurs). Un LLM local servi par Ollama
-  évalue le sentiment des articles, et des modèles Random Forest, accompagnés d’un backtest,
-  mesurent si ce signal apporte une information sur les variations de cours qui suivent.
-  Airflow orchestre chaque étape, un tableau de bord Streamlit présente les résultats, et
+  BVC Financial Intelligence collecte l’actualité financière depuis 13 flux RSS et l’Internet
+  Archive (CDX) avec Scrapy, puis la fait transiter par Kafka vers une couche Bronze sur MinIO.
+  Un LLM local servi par Ollama lit ensuite chaque article pour en extraire le sentiment, les
+  entités et l’un des 13 types d’événements, avec un hash de déduplication ; les résultats
+  alimentent la couche Silver, répartie entre PostgreSQL et Neo4j (relations entre articles,
+  sociétés et valeurs). Une couche Gold dans PostgreSQL calcule environ 80 features par valeur et
+  par jour, qui alimentent un classifieur Random Forest (sens du cours à J+1) et un régresseur
+  (rendement à J+1), suivis dans MLflow et évalués par un backtest. Quatre DAG Airflow planifient
+  le pipeline, un tableau de bord Streamlit de quatre pages présente les résultats, et
   l’ensemble tourne en local avec Docker Compose et uv.
-context: Projet de fin d’année (PFA)
+context: Projet de fin d’année (PFA), EMSI
+year: "2026"
 order: 1
 featured: true
-stack: [Python, Scrapy, Kafka, MinIO, PySpark, PostgreSQL, Neo4j, Ollama, scikit-learn, Airflow, Streamlit, Docker Compose, uv]
-layers: [sources, kafka, spark, lake, models, dashboard]
+stack: [Python, Scrapy, Kafka, MinIO, PostgreSQL, Neo4j, Ollama, scikit-learn, MLflow, Airflow, Streamlit, Docker Compose, uv]
+layers: [sources, kafka, lake, models, dashboard]
 architecture: bvc
 highlights:
   - title: Kafka entre les scrapers et le stockage
-    body: Les spiders se contentent de publier des événements ; l’ingestion continue donc même quand les jobs Spark sont arrêtés ou en retraitement, et l’on peut ajouter des consommateurs sans toucher aux scrapers.
-  - title: Un lake en architecture médaillon sur MinIO
-    body: Les données brutes arrivent telles quelles en Bronze, nettoyées et typées en Silver, prêtes pour l’analyse en Gold ; chaque étape peut être rejouée à partir de la couche précédente.
+    body: Les spiders se contentent de publier des événements ; l’ingestion continue donc même quand les traitements en aval sont arrêtés ou en retraitement, et l’on peut ajouter des consommateurs sans toucher aux scrapers.
+  - title: Une architecture médaillon, de MinIO à PostgreSQL
+    body: Les articles bruts arrivent tels quels dans MinIO (Bronze), les données enrichies par le LLM dans PostgreSQL et Neo4j (Silver), et les features quotidiennes par valeur dans PostgreSQL (Gold) ; chaque étape peut être rejouée à partir de la couche précédente.
   - title: Relationnel et graphe, chacun pour ce qu’il fait de mieux
     body: PostgreSQL stocke les cours et les features des modèles ; Neo4j porte les liens plusieurs-à-plusieurs entre articles, sociétés et valeurs, pénibles à interroger en SQL.
   - title: Analyse de sentiment par LLM local
-    body: Le sentiment des articles est calculé par un modèle servi via Ollama ; aucun article ne quitte la machine et il n’y a aucun coût par appel.
+    body: Le sentiment, les entités et le type d’événement de chaque article sont extraits par un modèle servi via Ollama ; aucun article ne quitte la machine et il n’y a aucun coût par appel.
   - title: Résultats
     body: "TODO : ajouter le résultat principal (ex. accuracy ou F1 du Random Forest, rendement du backtest face au buy-and-hold, période couverte)."
 links:

@@ -5,16 +5,18 @@ summary: >-
   CDC Refiner améliore les cahiers des charges logiciels avant le début du développement.
   Un workflow LangGraph enchaîne trois étapes : un agent repère les lacunes (exigences
   manquantes, ambiguïtés, contradictions) ; une étape RAG tente de résoudre chacune d’elles
-  à partir de la documentation de référence ; ce qui reste ouvert part en clarification
+  à partir des annexes du cahier des charges, indexées dans Chroma ; ce qui reste ouvert part en clarification
   auprès d’un humain, dans une interface Streamlit. Tous les agents tournent sur un modèle
   local gpt-oss:20b via Ollama, et le document affiné est exporté en Word avec Quarto.
   La qualité est mesurée par un banc d’évaluation qui compare la détection des lacunes à une
   vérité terrain annotée (précision et rappel), avec un simulateur de parties prenantes et des
   tests golden en JSONL ; chaque exécution peut être inspectée dans Trace Scope, un
   visualiseur de traces HTML développé pour le projet.
+context: Réalisé pendant le stage AI Engineer chez Danone
+year: "2026"
 order: 3
 featured: true
-stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Streamlit, Quarto, JSONL]
+stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Chroma, Streamlit, Quarto, JSONL]
 layers: [models, dashboard]
 architecture: cdc
 highlights:
