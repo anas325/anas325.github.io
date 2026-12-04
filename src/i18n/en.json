@@ -117,7 +117,8 @@
   },
   "footer": {
     "built": "Built with Astro. Static, no tracking.",
-    "source": "Source"
+    "source": "Source",
+    "builtAnalytics": "Built with Astro. Static, cookie-free analytics."
   },
   "notFound": {
     "title": "404 — this route is not in the DAG",

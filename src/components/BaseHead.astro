@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import { LOCALES, OG_LOCALES, switchLangPath, type Lang } from '@/i18n/utils';
 import { getSite } from '@/data';
+import { CF_ANALYTICS_TOKEN } from '@/lib/analytics';
 
 export interface Props {
   title: string;
@@ -71,3 +72,7 @@ const ogImage = new URL(image, Astro.site);
     document.documentElement.setAttribute('data-theme', theme);
   })();
 </script>
+
+{CF_ANALYTICS_TOKEN && (
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>
+)}

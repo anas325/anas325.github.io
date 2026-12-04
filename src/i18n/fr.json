@@ -117,7 +117,8 @@
   },
   "footer": {
     "built": "Site statique construit avec Astro, sans pistage.",
-    "source": "Code source"
+    "source": "Code source",
+    "builtAnalytics": "Site statique construit avec Astro, mesure d’audience sans cookies."
   },
   "notFound": {
     "title": "404 — cette route n’existe pas dans le DAG",

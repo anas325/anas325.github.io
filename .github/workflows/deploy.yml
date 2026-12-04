@@ -30,6 +30,8 @@ jobs:
         env:
           # Portfolio assistant endpoint. Unset = the "Ask about Anas" widget is not rendered.
           PUBLIC_AGENT_URL: ${{ vars.AGENT_URL }}
+          # Cloudflare Web Analytics site token (public). Unset = no analytics beacon.
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
 
   deploy:
     needs: build
