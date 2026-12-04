@@ -1,0 +1,79 @@
+name: Portfolio agent
+
+# Tests the Worker, deploys it, then runs the golden-question eval against it.
+# Setup (all optional; each job skips itself when its config is missing):
+#   secrets.CLOUDFLARE_API_TOKEN, vars.CLOUDFLARE_ACCOUNT_ID  -> deploy job
+#   secrets.GROQ_API_KEY, secrets.EVAL_TOKEN                  -> pushed to the Worker as secrets
+#   vars.AGENT_URL (https://<worker>.workers.dev/chat)        -> eval job
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', 'evals/**', 'scripts/eval-agent.mjs', '.github/workflows/agent.yml']
+  pull_request:
+    paths: ['worker/**', 'evals/**', 'scripts/eval-agent.mjs', '.github/workflows/agent.yml']
+  schedule:
+    - cron: '0 6 * * 1' # weekly drift check (model updates, provider changes)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type-check Worker
+        run: npx tsc -p worker
+      - name: Unit tests (fallback, guardrails, streaming)
+        working-directory: worker
+        run: node --test "test/*.test.ts"
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: env.HAS_TOKEN == 'true'
+      - name: Deploy Worker
+        if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            GROQ_API_KEY
+            EVAL_TOKEN
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+
+  eval:
+    needs: [test, deploy]
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.deploy.result != 'failure' && vars.AGENT_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Golden-question eval
+        run: node scripts/eval-agent.mjs --out agent-eval.json
+        env:
+          AGENT_URL: ${{ vars.AGENT_URL }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: agent-eval
+          path: agent-eval.json

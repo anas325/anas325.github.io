@@ -1,0 +1,36 @@
+---
+title: Assistant du portfolio
+tagline: L’agent « Posez une question sur Anas » de ce site, ancré dans le contenu du site.
+summary: >-
+  Un petit agent de questions-réponses sur Anas, conçu pour tourner gratuitement et pour être
+  vérifié plutôt que cru sur parole. Au build, le site transforme son propre contenu (pages
+  projets, expériences, indicateurs et un fichier « about ») en knowledge.json. Un Worker
+  Cloudflare charge ce fichier, contrôle la requête (liste d’origines autorisées, limite par IP,
+  tailles maximales) et diffuse en streaming une réponse de Llama 3.3 70B sur Workers AI, avec
+  bascule vers Groq quand Workers AI échoue, dépasse le délai ou épuise son quota gratuit.
+  Chaque fait est cité par un identifiant de source que le navigateur transforme en lien, et
+  l’agent refuse les questions hors sujet et les tentatives d’injection de prompt. Une
+  évaluation sur questions de référence tourne en CI après chaque déploiement.
+context: Ce site
+year: "2026"
+order: 4
+featured: false
+stack: [TypeScript, Cloudflare Workers, Workers AI, Llama 3.3 70B, Groq, Astro, GitHub Actions]
+layers: [models]
+architecture: agent
+highlights:
+  - title: Pas de RAG, volontairement
+    body: La base de connaissances fait environ 2 300 tokens ; elle tient entière dans le prompt. Un vector store ajouterait une pièce mobile et une nouvelle façon de rater des faits, sans améliorer les réponses. La recherche reviendra si le corpus dépasse la fenêtre de contexte.
+  - title: Une seule source de vérité
+    body: knowledge.json est généré à partir des fichiers qui produisent le site, et toute ligne marquée TODO est ignorée. L’agent ne peut pas diverger des pages, et mettre à jour le site met à jour l’agent sans redéployer le Worker.
+  - title: Deux fournisseurs gratuits, une seule interface
+    body: Workers AI répond en premier ; Groq prend le relais si Workers AI renvoie une erreur, une réponse vide ou aucun token en 15 secondes. La bascule n’a lieu qu’avant le premier token, donc un visiteur ne voit jamais une demi-réponse suivie d’une seconde.
+  - title: Des réponses sourcées et sûres à afficher
+    body: Le modèle doit citer chaque fait par un identifiant de source. Le navigateur échappe tout d’abord et ne transforme en liens que les identifiants existants ; le modèle ne peut donc ni injecter de balises ni inventer d’URL. Les logs gardent les temps de réponse et le fournisseur utilisé, jamais les questions.
+  - title: Évalué, pas jugé à l’œil
+    body: 29 questions de référence en anglais et en français vérifient les faits, les citations, la langue de réponse, les refus et l’injection de prompt, avec 13 tests unitaires sur la bascule, les délais, la limite de débit et le CORS. L’évaluation est relancée après chaque déploiement du site, car un nouveau contenu change ce que sait l’agent.
+links:
+  github: https://github.com/anas325/anas325.github.io/tree/main/worker
+  demo: null
+screenshot: null
+---

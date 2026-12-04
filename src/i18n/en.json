@@ -131,5 +131,30 @@
     "legendControl": "Control / human loop",
     "legendAccent": "Stream / model",
     "legendMeta": "Orchestration"
+  },
+  "agent": {
+    "label": "Ask about Anas",
+    "placeholder": "Ask about projects, experience, stack…",
+    "submit": "Ask",
+    "suggestionsLabel": "Suggested questions",
+    "suggestions": [
+      "What did Anas build at Danone?",
+      "Show me the streaming work",
+      "Is Anas available for a PFE?"
+    ],
+    "you": "You",
+    "thinking": "Thinking",
+    "clear": "Clear",
+    "note": "AI answers from this site's content and can be wrong. Questions are not stored.",
+    "how": "How it works",
+    "pill": "Ask about Anas",
+    "fallbackLinks": "In the meantime, see the <a href=\"#contact\">CV &amp; contact</a> section.",
+    "errors": {
+      "rate_limited": "That's a lot of questions at once. Try again in a minute.",
+      "unavailable": "The assistant is resting right now (free quota used up for today).",
+      "network": "Couldn't reach the assistant.",
+      "interrupted": "The answer was cut off. Try asking again.",
+      "bad_request": "Questions are limited to 500 characters."
+    }
   }
 }

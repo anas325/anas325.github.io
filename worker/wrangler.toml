@@ -1,0 +1,28 @@
+# Portfolio assistant. Deploy: `npm run deploy` (needs `npx wrangler login` once).
+# Secrets (never in this file):  npx wrangler secret put GROQ_API_KEY
+#                                npx wrangler secret put EVAL_TOKEN
+name = "portfolio-agent"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+KNOWLEDGE_URL = "https://anas325.github.io/knowledge.json"
+ALLOWED_ORIGINS = "https://anas325.github.io,http://localhost:4321"
+WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+
+# 8 questions per minute per IP. Free on all Workers plans.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
+# Workers Logs: the handler logs timings and providers only, never message text.
+[observability]
+enabled = true

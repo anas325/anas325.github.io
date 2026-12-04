@@ -1,0 +1,229 @@
+/**
+ * Portfolio assistant — Cloudflare Worker.
+ *
+ *   POST /chat    { lang: "en"|"fr", messages: [{ role, content }] }  ->  text/event-stream
+ *   GET  /health  ->  { ok, providers }
+ *
+ * Stream events (one JSON object per `data:` line):
+ *   { type: "meta",  provider, sources: { [id]: { title, url } } }
+ *   { type: "token", text }
+ *   { type: "done",  provider, ms }
+ *   { type: "error", code }            // code: "unavailable" | "interrupted"
+ *
+ * Guardrails: origin allow-list, per-IP rate limit, input size caps, output
+ * token cap, first-token timeout, Workers AI -> Groq fallback. Logs carry
+ * timings and providers only, never message text.
+ */
+import { buildSystemPrompt, isKnowledge, type Knowledge, type Lang } from './prompt.ts';
+import {
+  AllProvidersFailed,
+  groq,
+  openWithFallback,
+  workersAI,
+  type AiBinding,
+  type ChatMessage,
+  type Provider,
+} from './providers.ts';
+
+export interface Env {
+  AI?: AiBinding;
+  RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
+  GROQ_API_KEY?: string;
+  EVAL_TOKEN?: string;
+  KNOWLEDGE_URL: string;
+  ALLOWED_ORIGINS: string;
+  WORKERS_AI_MODEL?: string;
+  GROQ_MODEL?: string;
+}
+
+interface Ctx {
+  waitUntil(p: Promise<unknown>): void;
+}
+
+export const LIMITS = {
+  maxMessages: 8,
+  maxUserChars: 500,
+  maxTotalChars: 4000,
+  maxTokens: 450,
+  temperature: 0.2,
+  knowledgeTtlMs: 10 * 60_000,
+};
+
+const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+// ---------------------------------------------------------------- knowledge
+
+let knowledgeCache: { at: number; data: Knowledge } | null = null;
+export const resetKnowledgeCache = () => {
+  knowledgeCache = null;
+};
+
+/** `fresh` (eval runs) skips every cache so a just-deployed site is graded on its new content. */
+async function getKnowledge(env: Env, fresh = false): Promise<Knowledge> {
+  if (!fresh && knowledgeCache && Date.now() - knowledgeCache.at < LIMITS.knowledgeTtlMs) return knowledgeCache.data;
+  try {
+    const url = fresh ? `${env.KNOWLEDGE_URL}?v=${Date.now()}` : env.KNOWLEDGE_URL;
+    const res = await fetch(url, (fresh ? {} : { cf: { cacheTtl: 300 } }) as RequestInit);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data: unknown = await res.json();
+    if (!isKnowledge(data)) throw new Error('malformed knowledge.json');
+    knowledgeCache = { at: Date.now(), data };
+    return data;
+  } catch (err) {
+    if (knowledgeCache) return knowledgeCache.data; // serve stale rather than fail
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------- validation
+
+interface ChatRequest {
+  lang: Lang;
+  messages: ChatMessage[];
+}
+
+export function validate(body: unknown): ChatRequest | string {
+  const b = body as { lang?: unknown; messages?: unknown };
+  if (!b || typeof b !== 'object') return 'body must be a JSON object';
+  const lang: Lang = b.lang === 'fr' ? 'fr' : 'en';
+  if (!Array.isArray(b.messages) || b.messages.length === 0) return 'messages must be a non-empty array';
+  if (b.messages.length > LIMITS.maxMessages) return `at most ${LIMITS.maxMessages} messages`;
+  let total = 0;
+  const messages: ChatMessage[] = [];
+  for (const m of b.messages as { role?: unknown; content?: unknown }[]) {
+    if (m?.role !== 'user' && m?.role !== 'assistant') return 'role must be user or assistant';
+    if (typeof m.content !== 'string' || !m.content.trim()) return 'content must be a non-empty string';
+    if (m.role === 'user' && m.content.length > LIMITS.maxUserChars) return `questions are limited to ${LIMITS.maxUserChars} characters`;
+    total += m.content.length;
+    messages.push({ role: m.role, content: m.content });
+  }
+  if (total > LIMITS.maxTotalChars) return 'conversation too long';
+  if (messages[messages.length - 1].role !== 'user') return 'last message must be from the user';
+  return { lang, messages };
+}
+
+// ---------------------------------------------------------------- http helpers
+
+function corsHeaders(origin: string | null, env: Env): Record<string, string> {
+  const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
+  if (!origin || !allowed.includes(origin)) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+
+function providersFor(env: Env): Provider[] {
+  return [
+    workersAI(env.AI, env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL),
+    groq(env.GROQ_API_KEY, env.GROQ_MODEL || DEFAULT_GROQ_MODEL),
+  ].filter((p): p is Provider => p !== null);
+}
+
+// ---------------------------------------------------------------- handler
+
+export async function handle(req: Request, env: Env, ctx?: Ctx): Promise<Response> {
+  const url = new URL(req.url);
+  const origin = req.headers.get('Origin');
+  const cors = corsHeaders(origin, env);
+  const isEval = !!env.EVAL_TOKEN && req.headers.get('X-Eval-Token') === env.EVAL_TOKEN;
+
+  if (req.method === 'OPTIONS') return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
+
+  if (url.pathname === '/health' && req.method === 'GET') {
+    return json(200, { ok: true, providers: providersFor(env).map((p) => p.name) }, cors);
+  }
+  if (url.pathname !== '/chat') return json(404, { error: 'not_found' }, cors);
+  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' }, cors);
+
+  // Browsers always send Origin on cross-origin POSTs; the eval script uses a token instead.
+  if (!isEval && !cors['Access-Control-Allow-Origin']) return json(403, { error: 'origin_not_allowed' });
+
+  if (!isEval && env.RATE_LIMITER) {
+    const key = req.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const { success } = await env.RATE_LIMITER.limit({ key });
+    if (!success) return json(429, { error: 'rate_limited' }, { ...cors, 'Retry-After': '60' });
+  }
+
+  let parsed: ChatRequest | string;
+  try {
+    parsed = validate(await req.json());
+  } catch {
+    parsed = 'invalid JSON';
+  }
+  if (typeof parsed === 'string') return json(400, { error: 'bad_request', detail: parsed }, cors);
+  const { lang, messages } = parsed;
+
+  let knowledge: Knowledge;
+  try {
+    knowledge = await getKnowledge(env, isEval);
+  } catch (err) {
+    console.error(JSON.stringify({ evt: 'knowledge_error', error: String(err) }));
+    return json(503, { error: 'unavailable' }, cors);
+  }
+
+  const started = Date.now();
+  const providers = providersFor(env);
+  const prompt: ChatMessage[] = [{ role: 'system', content: buildSystemPrompt(knowledge, lang) }, ...messages];
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const enc = new TextEncoder();
+  const send = (event: unknown) => writer.write(enc.encode(`data: ${JSON.stringify(event)}\n\n`));
+  const sourceMap = Object.fromEntries(knowledge.sources.map((s) => [s.id, { title: s.title, url: s.url }]));
+
+  const pump = (async () => {
+    const log: Record<string, unknown> = { evt: 'chat', lang, turns: messages.length, eval: isEval };
+    try {
+      const opened = await openWithFallback(providers, prompt, {
+        maxTokens: LIMITS.maxTokens,
+        temperature: LIMITS.temperature,
+      });
+      log.provider = opened.provider;
+      log.failed = opened.failed;
+      log.msFirstToken = Date.now() - started;
+      await send({ type: 'meta', provider: opened.provider, sources: sourceMap });
+      let chars = 0;
+      try {
+        for await (const text of opened.tokens) {
+          chars += text.length;
+          await send({ type: 'token', text });
+        }
+      } catch (err) {
+        log.streamError = String(err).slice(0, 200);
+        await send({ type: 'error', code: 'interrupted' });
+      }
+      log.outChars = chars;
+      log.msTotal = Date.now() - started;
+      await send({ type: 'done', provider: opened.provider, ms: log.msTotal });
+    } catch (err) {
+      log.failed = err instanceof AllProvidersFailed ? err.failed : String(err);
+      log.provider = null;
+      await send({ type: 'error', code: 'unavailable' });
+    } finally {
+      console.log(JSON.stringify(log));
+      await writer.close();
+    }
+  })();
+  ctx?.waitUntil(pump);
+
+  return new Response(readable, {
+    headers: {
+      ...cors,
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
+export default {
+  fetch: (req: Request, env: Env, ctx: Ctx) => handle(req, env, ctx),
+};

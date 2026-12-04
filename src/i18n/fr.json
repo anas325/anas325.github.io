@@ -131,5 +131,30 @@
     "legendControl": "Contrôle / boucle humaine",
     "legendAccent": "Flux / modèle",
     "legendMeta": "Orchestration"
+  },
+  "agent": {
+    "label": "Posez une question sur Anas",
+    "placeholder": "Projets, expériences, stack…",
+    "submit": "Envoyer",
+    "suggestionsLabel": "Questions suggérées",
+    "suggestions": [
+      "Qu’a réalisé Anas chez Danone ?",
+      "Montre-moi les projets streaming",
+      "Anas est-il disponible pour un PFE ?"
+    ],
+    "you": "Vous",
+    "thinking": "Réflexion",
+    "clear": "Effacer",
+    "note": "Réponses générées par IA à partir du contenu du site, elles peuvent contenir des erreurs. Les questions ne sont pas conservées.",
+    "how": "Comment ça marche",
+    "pill": "Questions sur Anas",
+    "fallbackLinks": "En attendant, consultez la section <a href=\"#contact\">CV &amp; contact</a>.",
+    "errors": {
+      "rate_limited": "Beaucoup de questions d’un coup. Réessayez dans une minute.",
+      "unavailable": "L’assistant se repose (quota gratuit épuisé pour aujourd’hui).",
+      "network": "Impossible de joindre l’assistant.",
+      "interrupted": "La réponse a été interrompue. Réessayez.",
+      "bad_request": "Les questions sont limitées à 500 caractères."
+    }
   }
 }

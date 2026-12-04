@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 24
           package-manager: npm
+        env:
+          # Portfolio assistant endpoint. Unset = the "Ask about Anas" widget is not rendered.
+          PUBLIC_AGENT_URL: ${{ vars.AGENT_URL }}
 
   deploy:
     needs: build
@@ -38,3 +41,26 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Content changes reach the agent through /knowledge.json, so re-grade it on every site deploy.
+  agent-eval:
+    needs: deploy
+    if: ${{ vars.AGENT_URL != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Golden-question eval
+        run: node scripts/eval-agent.mjs --out agent-eval.json
+        env:
+          AGENT_URL: ${{ vars.AGENT_URL }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: agent-eval
+          path: agent-eval.json

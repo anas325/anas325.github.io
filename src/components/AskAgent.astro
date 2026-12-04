@@ -1,0 +1,192 @@
+---
+/**
+ * "Ask about Anas" — the hero entry point to the portfolio assistant.
+ * Static markup only; the conversation code (src/lib/agent-ui.ts) is imported
+ * on first focus/hover/submit, so it adds nothing to the initial page load.
+ * Not rendered at all when no agent URL is configured.
+ */
+import { AGENT_URL } from '@/lib/agent-config';
+import { localePath, useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang).agent;
+const strings = {
+  you: t.you,
+  thinking: t.thinking,
+  errors: t.errors,
+  fallbackLinks: t.fallbackLinks,
+};
+---
+
+{AGENT_URL && (
+  <div class="ask" id="ask" data-agent data-url={AGENT_URL} data-lang={lang} data-i18n={JSON.stringify(strings)}>
+    <form class="ask__form">
+      <label for="ask-input" class="ask__label label">
+        <span class="ask__dot" aria-hidden="true"></span>{t.label}
+      </label>
+      <div class="ask__bar">
+        <span class="ask__prompt mono" aria-hidden="true">›</span>
+        <input id="ask-input" name="q" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder={t.placeholder} />
+        <button type="submit" class="ask__send" aria-label={t.submit}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+    </form>
+    <ul class="ask__chips" aria-label={t.suggestionsLabel}>
+      {t.suggestions.map((q) => (
+        <li><button type="button" class="ask__chip" data-q={q}>{q}</button></li>
+      ))}
+    </ul>
+    <div class="ask__panel panel" hidden>
+      <div class="ask__log" role="log" aria-live="polite" aria-busy="false"></div>
+      <div class="ask__foot">
+        <p>{t.note} <a href={localePath(lang, 'projects/portfolio-agent')}>{t.how} →</a></p>
+        <button type="button" class="ask__clear">{t.clear}</button>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  type Api = { ask(q: string): Promise<void> };
+  const root = document.querySelector<HTMLElement>('[data-agent]');
+  if (root) {
+    let api: Promise<Api> | null = null;
+    const load = () => (api ??= import('@/lib/agent-ui').then((m) => m.mount(root)));
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    // Warm the module up as soon as the visitor shows intent.
+    root.addEventListener('focusin', load, { once: true });
+    root.addEventListener('pointerenter', load, { once: true });
+    root.querySelector('form')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      (await load()).ask(q);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+      b.addEventListener('click', async () => (await load()).ask(b.dataset.q!)),
+    );
+    if (location.hash === '#ask') input.focus();
+  }
+</script>
+
+<style>
+  .ask { margin-top: var(--space-8); max-width: 36rem; }
+  .ask__label {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    margin-bottom: var(--space-2);
+    color: var(--text-muted);
+  }
+  .ask__dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .ask__bar {
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: 0.35rem 0.35rem 0.35rem var(--space-4);
+    background: var(--surface);
+    border: var(--rule) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .ask__bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .ask__prompt { color: var(--accent); font-weight: 600; }
+  .ask__bar input {
+    flex: 1; min-width: 0;
+    background: none; border: 0; outline: none;
+    color: var(--text); font: inherit; font-size: var(--step--1);
+    padding: 0.45rem 0;
+  }
+  .ask__bar input::placeholder { color: var(--text-faint); }
+  .ask__send {
+    display: grid; place-items: center;
+    width: 2.25rem; height: 2.25rem; flex: none;
+    border: 0; border-radius: 50%;
+    background: var(--accent); color: var(--accent-contrast);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease);
+  }
+  .ask__send:hover { background: var(--accent-strong); }
+  .ask__send svg { width: 1rem; height: 1rem; }
+
+  .ask__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding: 0; list-style: none; }
+  .ask__chip {
+    font: 500 var(--step--2) var(--font-mono);
+    color: var(--text-muted);
+    background: none;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .ask__chip:hover { color: var(--text); border-color: var(--accent); }
+
+  .ask__panel { margin-top: var(--space-4); overflow: hidden; }
+  .ask__log {
+    max-height: min(22rem, 50vh);
+    overflow-y: auto;
+    padding: var(--space-4) var(--space-5);
+    display: grid; gap: var(--space-4);
+    font-size: var(--step--1);
+    line-height: var(--leading-body);
+  }
+  .ask__log :global(.msg--user) {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--text-muted);
+  }
+  .ask__log :global(.msg--user)::before { content: '› '; color: var(--accent); }
+  .ask__log :global(.msg--assistant p + p),
+  .ask__log :global(.msg--assistant p + ul),
+  .ask__log :global(.msg--assistant ul + p) { margin-top: var(--space-2); }
+  .ask__log :global(.msg--assistant ul) { padding-left: 1.1rem; margin: var(--space-2) 0 0; }
+  .ask__log :global(.msg--assistant li + li) { margin-top: var(--space-1); }
+  .ask__log :global(.msg--error) { color: var(--text-muted); }
+  .ask__log :global(.msg__note) { color: var(--text-faint); font-size: var(--step--2); }
+  .ask__log :global(.cite) {
+    display: inline-block;
+    margin-left: 0.3em;
+    padding: 0 0.45em;
+    font: 500 var(--step--2) var(--font-mono);
+    line-height: 1.6;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    vertical-align: 0.1em;
+  }
+  .ask__log :global(.cite:hover) { text-decoration: underline; }
+  .ask__log :global(.typing) { display: inline-flex; gap: 4px; padding: 0.4em 0; }
+  .ask__log :global(.typing i) {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--text-faint);
+    animation: ask-blink 1s infinite ease-in-out;
+  }
+  .ask__log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; }
+  .ask__log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes ask-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .ask__log :global(.typing i) { animation: none; opacity: 0.6; } }
+
+  .ask__foot {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    border-top: var(--rule) solid var(--border);
+    font-size: var(--step--2);
+    color: var(--text-faint);
+  }
+  .ask__foot a { color: var(--text-muted); }
+  .ask__clear {
+    flex: none;
+    font: 500 var(--step--2) var(--font-mono);
+    color: var(--text-muted);
+    background: none; border: 0; cursor: pointer;
+    padding: var(--space-1) var(--space-2);
+  }
+  .ask__clear:hover { color: var(--text); }
+</style>

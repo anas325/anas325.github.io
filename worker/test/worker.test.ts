@@ -1,0 +1,171 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { handle, validate, resetKnowledgeCache, LIMITS } from '../src/index.ts';
+import { openWithFallback, type Provider } from '../src/providers.ts';
+import {
+  answer,
+  ask,
+  baseEnv,
+  chatRequest,
+  events,
+  installFetch,
+  KNOWLEDGE,
+  workersAiChunks,
+} from './helpers.ts';
+
+const okAI = { run: async () => workersAiChunks(['Anas built ', 'the AIS platform ', '[[ais]].']) };
+const quotaAI = {
+  run: async () => {
+    throw new Error('4006: you have used up your daily free allocation of 10,000 neurons');
+  },
+};
+
+beforeEach(() => resetKnowledgeCache());
+
+test('streams a Workers AI answer with meta, tokens and done', async () => {
+  installFetch();
+  const res = await handle(chatRequest(ask()), baseEnv({ AI: okAI, GROQ_API_KEY: 'k' }));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://example.test');
+  const evts = await events(res);
+  assert.equal(evts[0].type, 'meta');
+  assert.equal(evts[0].provider, 'workers-ai');
+  assert.deepEqual(Object.keys(evts[0].sources as object), KNOWLEDGE.sources.map((s) => s.id));
+  assert.equal(answer(evts), 'Anas built the AIS platform [[ais]].');
+  assert.equal(evts.at(-1)!.type, 'done');
+});
+
+test('falls back to Groq when Workers AI is out of quota', async () => {
+  const calls = installFetch();
+  const evts = await events(await handle(chatRequest(ask()), baseEnv({ AI: quotaAI, GROQ_API_KEY: 'k' })));
+  assert.equal(evts[0].provider, 'groq');
+  assert.equal(answer(evts), 'From Groq [[ais]]');
+  assert.ok(calls.some((c) => c.includes('api.groq.com')));
+});
+
+test('falls back to Groq when Workers AI returns an empty stream', async () => {
+  installFetch();
+  const emptyAI = { run: async () => workersAiChunks([]) };
+  const evts = await events(await handle(chatRequest(ask()), baseEnv({ AI: emptyAI, GROQ_API_KEY: 'k' })));
+  assert.equal(evts[0].provider, 'groq');
+  assert.equal(answer(evts), 'From Groq [[ais]]');
+});
+
+test('emits a graceful "unavailable" error when every provider fails', async () => {
+  installFetch({ groq: () => new Response('rate limited', { status: 429 }) });
+  const res = await handle(chatRequest(ask()), baseEnv({ AI: quotaAI, GROQ_API_KEY: 'k' }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await events(res), [{ type: 'error', code: 'unavailable' }]);
+});
+
+test('works with Groq only (no AI binding)', async () => {
+  installFetch();
+  const evts = await events(await handle(chatRequest(ask()), baseEnv({ GROQ_API_KEY: 'k' })));
+  assert.equal(evts[0].provider, 'groq');
+});
+
+test('first-token timeout moves on to the next provider', async () => {
+  const slow: Provider = {
+    name: 'workers-ai',
+    stream: async () =>
+      (async function* () {
+        await new Promise((r) => setTimeout(r, 200));
+        yield 'too late';
+      })(),
+  };
+  const fast: Provider = { name: 'groq', stream: async () => (async function* () { yield 'fast'; })() };
+  const opened = await openWithFallback([slow, fast], [], { maxTokens: 10, temperature: 0 }, 50);
+  assert.equal(opened.provider, 'groq');
+  assert.equal(opened.failed[0].provider, 'workers-ai');
+  assert.match(opened.failed[0].reason, /no first token/);
+});
+
+test('rejects unknown origins, allows the eval token', async () => {
+  installFetch();
+  const env = baseEnv({ AI: okAI, EVAL_TOKEN: 'secret' });
+  const bad = await handle(chatRequest(ask(), { Origin: 'https://evil.test' }), env);
+  assert.equal(bad.status, 403);
+  const evalReq = new Request('https://agent.test/chat', {
+    method: 'POST',
+    headers: { 'X-Eval-Token': 'secret' },
+    body: JSON.stringify(ask()),
+  });
+  assert.equal((await handle(evalReq, env)).status, 200);
+});
+
+test('rate limits per IP but not the eval token', async () => {
+  installFetch();
+  const env = baseEnv({
+    AI: okAI,
+    EVAL_TOKEN: 'secret',
+    RATE_LIMITER: { limit: async () => ({ success: false }) },
+  });
+  const res = await handle(chatRequest(ask(), { 'CF-Connecting-IP': '1.2.3.4' }), env);
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('Retry-After'), '60');
+  const evalRes = await handle(chatRequest(ask(), { 'X-Eval-Token': 'secret' }), env);
+  assert.equal(evalRes.status, 200);
+});
+
+test('answers CORS preflight only for allowed origins', async () => {
+  const env = baseEnv();
+  const ok = await handle(new Request('https://agent.test/chat', { method: 'OPTIONS', headers: { Origin: 'http://localhost:4321' } }), env);
+  assert.equal(ok.status, 204);
+  const no = await handle(new Request('https://agent.test/chat', { method: 'OPTIONS', headers: { Origin: 'https://evil.test' } }), env);
+  assert.equal(no.status, 403);
+});
+
+test('validates input size and shape', () => {
+  assert.equal(typeof validate({ messages: [] }), 'string');
+  assert.equal(typeof validate({ messages: [{ role: 'system', content: 'x' }] }), 'string');
+  assert.equal(typeof validate({ messages: [{ role: 'user', content: 'x'.repeat(LIMITS.maxUserChars + 1) }] }), 'string');
+  assert.equal(typeof validate({ messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yo' }] }), 'string');
+  const many = Array.from({ length: LIMITS.maxMessages + 1 }, () => ({ role: 'user', content: 'q' }));
+  assert.equal(typeof validate({ messages: many }), 'string');
+  const ok = validate({ lang: 'fr', messages: [{ role: 'user', content: 'Bonjour' }] });
+  assert.deepEqual(ok, { lang: 'fr', messages: [{ role: 'user', content: 'Bonjour' }] });
+});
+
+test('returns 400 on bad JSON and 503 when knowledge is unreachable', async () => {
+  installFetch({ knowledge: () => new Response('down', { status: 500 }) });
+  const env = baseEnv({ AI: okAI });
+  const badJson = new Request('https://agent.test/chat', {
+    method: 'POST',
+    headers: { Origin: 'https://example.test' },
+    body: '{nope',
+  });
+  assert.equal((await handle(badJson, env)).status, 400);
+  assert.equal((await handle(chatRequest(ask()), env)).status, 503);
+});
+
+test('serves stale knowledge when the refresh fails', async () => {
+  installFetch();
+  const env = baseEnv({ AI: okAI });
+  await events(await handle(chatRequest(ask()), env)); // warm the cache
+  installFetch({ knowledge: () => new Response('down', { status: 500 }) });
+  const realNow = Date.now;
+  Date.now = () => realNow() + LIMITS.knowledgeTtlMs + 1;
+  try {
+    assert.equal((await handle(chatRequest(ask()), env)).status, 200);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('never logs message content', async () => {
+  installFetch();
+  const logs: string[] = [];
+  const orig = console.log;
+  console.log = (s: string) => logs.push(s);
+  try {
+    await events(await handle(chatRequest(ask('my secret question')), baseEnv({ AI: okAI })));
+  } finally {
+    console.log = orig;
+  }
+  assert.equal(logs.length, 1);
+  assert.ok(!logs[0].includes('secret'));
+  assert.ok(!logs[0].includes('AIS platform'));
+  const entry = JSON.parse(logs[0]);
+  assert.equal(entry.provider, 'workers-ai');
+  assert.equal(typeof entry.msFirstToken, 'number');
+});

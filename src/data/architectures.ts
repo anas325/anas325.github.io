@@ -161,4 +161,35 @@ export const architectures: Record<string, Architecture> = {
       { from: 'sim', to: 'ui', dashed: true },
     ],
   },
+
+  agent: {
+    cols: 4,
+    rows: 3,
+    colWidth: 178,
+    lanes: [
+      { row: 0, label: { en: 'Build time', fr: 'Au build' } },
+      { row: 1, rowSpan: 2, label: { en: 'Request path', fr: 'Chemin d’une requête' } },
+    ],
+    nodes: [
+      { id: 'content', label: { en: 'Site content', fr: 'Contenu du site' }, sub: 'MDX · JSON · about.md', col: 0, row: 0, kind: 'source' },
+      { id: 'build', label: 'Astro build', sub: 'GitHub Actions', col: 1, row: 0, kind: 'process' },
+      { id: 'kb', label: 'knowledge.json', sub: 'GitHub Pages', col: 2, row: 0, kind: 'store' },
+      { id: 'widget', label: { en: 'Ask widget', fr: 'Widget' }, sub: { en: 'lazy-loaded TS', fr: 'TS à la demande' }, col: 0, row: 1, kind: 'ui' },
+      { id: 'worker', label: 'CF Worker', sub: { en: 'guards · prompt · SSE', fr: 'gardes · prompt · SSE' }, col: 2, row: 1, kind: 'process' },
+      { id: 'wai', label: 'Workers AI', sub: 'Llama 3.3 70B', col: 3, row: 1, kind: 'model' },
+      { id: 'groq', label: 'Groq', sub: { en: 'fallback · 70B', fr: 'secours · 70B' }, col: 3, row: 2, kind: 'model' },
+      { id: 'eval', label: { en: 'Eval suite', fr: 'Banc d’éval' }, sub: { en: 'golden Q&A · CI', fr: 'Q&R golden · CI' }, col: 0, row: 2, kind: 'meta' },
+      { id: 'logs', label: 'Workers Logs', sub: { en: 'no message text', fr: 'sans les messages' }, col: 2, row: 2, kind: 'meta' },
+    ],
+    edges: [
+      { from: 'content', to: 'build' },
+      { from: 'build', to: 'kb' },
+      { from: 'kb', to: 'worker', label: { en: 'cached', fr: 'en cache' } },
+      { from: 'widget', to: 'worker', label: 'SSE' },
+      { from: 'worker', to: 'wai' },
+      { from: 'worker', to: 'groq', dashed: true },
+      { from: 'worker', to: 'logs' },
+      { from: 'eval', to: 'worker', dashed: true },
+    ],
+  },
 };

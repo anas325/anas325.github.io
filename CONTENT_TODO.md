@@ -18,6 +18,13 @@ What is still open. Placeholders render as amber `TODO` markers; search the repo
 - [ ] **CDC Refiner**: run `evals/run_benchmark.py` over the full annotated set (k≥3) and publish
       the averaged precision/recall plus the set size. Don't publish the single-run numbers.
 
+## Portfolio assistant
+
+- [ ] Fill the `TODO` lines in `src/data/about.md` (availability date, languages, pronouns, interests).
+      Lines containing TODO are left out of the agent's knowledge until you replace them.
+- [ ] Deploy the Worker and set `AGENT_URL`: see `worker/README.md`. Until then the widget stays hidden.
+- [ ] After the first eval run, add the pass rate to the Portfolio Assistant page if you want a Results line.
+
 ## Optional
 
 - [ ] `## Notes` long-form section in each project, or delete it

@@ -8,6 +8,7 @@ import Timeline from '@/components/Timeline.astro';
 import PostList from '@/components/PostList.astro';
 import Contact from '@/components/Contact.astro';
 import Accent from '@/components/Accent.astro';
+import AskAgent from '@/components/AskAgent.astro';
 import { getSite } from '@/data';
 import { getPosts, getProjects } from '@/lib/content';
 import { langPaths, localePath, useTranslations, type Lang } from '@/i18n/utils';
@@ -38,6 +39,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
           {t.hero.ctaGithub}
         </a>
       </div>
+      <AskAgent lang={lang} />
     </div>
     <div class="hero__viz">
       <HeroPipeline
