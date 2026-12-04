@@ -51,10 +51,19 @@ const items = [
     position: sticky;
     top: 0;
     z-index: 50;
+    border-bottom: var(--rule) solid var(--border);
+  }
+  /* The frosted background lives on a pseudo-element: a backdrop-filter on the header
+     itself would become the containing block for the position:fixed mobile nav, and
+     Safari would pin that nav inside the header instead of at the bottom of the screen. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: color-mix(in srgb, var(--bg) 86%, transparent);
     backdrop-filter: saturate(140%) blur(10px);
     -webkit-backdrop-filter: saturate(140%) blur(10px);
-    border-bottom: var(--rule) solid var(--border);
   }
   .bar {
     display: grid;

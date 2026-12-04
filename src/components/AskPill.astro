@@ -71,6 +71,10 @@ const t = useTranslations(lang).agent;
     background: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
+  /* Below 52rem the header nav floats at the bottom (see Header.astro): sit above it. */
+  @media (max-width: 52rem) {
+    .ask-pill { bottom: calc(var(--space-3) + 3.75rem + env(safe-area-inset-bottom)); }
+  }
   @media (prefers-reduced-motion: reduce) { .ask-pill { transition: none; } }
   @media print { .ask-pill { display: none; } }
 </style>
