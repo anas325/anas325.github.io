@@ -23,6 +23,7 @@ import {
   workersAI,
   type AiBinding,
   type ChatMessage,
+  type GatewayConfig,
   type Provider,
 } from './providers.ts';
 
@@ -35,6 +36,10 @@ export interface Env {
   ALLOWED_ORIGINS: string;
   WORKERS_AI_MODEL?: string;
   GROQ_MODEL?: string;
+  /** AI Gateway id (create it in the dashboard first). Unset = call providers directly. */
+  AI_GATEWAY_ID?: string;
+  /** Seconds a cached answer is served for. Default 3600. */
+  AI_CACHE_TTL?: string;
 }
 
 interface Ctx {
@@ -64,6 +69,7 @@ const REFUSAL: Record<Lang, string> = {
 
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_CACHE_TTL = 3600;
 
 // ---------------------------------------------------------------- knowledge
 
@@ -133,10 +139,21 @@ function corsHeaders(origin: string | null, env: Env): Record<string, string> {
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
+function gatewayFor(env: Env): GatewayConfig | undefined {
+  const id = env.AI_GATEWAY_ID?.trim();
+  if (!id) return undefined;
+  const ttl = Number(env.AI_CACHE_TTL);
+  return { id, cacheTtl: Number.isFinite(ttl) && ttl > 0 ? Math.floor(ttl) : DEFAULT_CACHE_TTL };
+}
+
 function providersFor(env: Env): Provider[] {
+  const gw = gatewayFor(env);
+  const ai = env.AI;
+  // Groq goes through the gateway only when the AI binding can resolve its URL.
+  const groqGw = gw && ai?.gateway ? { ...gw, baseUrl: () => ai.gateway!(gw.id).getUrl('groq') } : undefined;
   return [
-    workersAI(env.AI, env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL),
-    groq(env.GROQ_API_KEY, env.GROQ_MODEL || DEFAULT_GROQ_MODEL),
+    workersAI(ai, env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL, gw),
+    groq(env.GROQ_API_KEY, env.GROQ_MODEL || DEFAULT_GROQ_MODEL, fetch, groqGw),
   ].filter((p): p is Provider => p !== null);
 }
 
@@ -198,8 +215,10 @@ export async function handle(req: Request, env: Env, ctx?: Ctx): Promise<Respons
       const opened = await openWithFallback(providers, prompt, {
         maxTokens: LIMITS.maxTokens,
         temperature: LIMITS.temperature,
+        skipCache: isEval,
       });
       log.provider = opened.provider;
+      log.gateway = !!gatewayFor(env);
       log.failed = opened.failed;
       log.msFirstToken = Date.now() - started;
       await send({ type: 'meta', provider: opened.provider, sources: sourceMap });

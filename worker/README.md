@@ -24,6 +24,8 @@ cd worker && npm run mock  # fake model; MOCK_FAIL=ai (fallback) or MOCK_FAIL=al
 ## First deploy (free tiers only)
 
 1. Create a free Cloudflare account, then in this folder: `npm install`, `npx wrangler login`.
+   In the dashboard, **AI → AI Gateway → Create gateway** with the id `portfolio`
+   (matches `AI_GATEWAY_ID` in `wrangler.toml`; delete that line to skip the gateway).
 2. Optional fallback: create a free Groq API key at console.groq.com, then
    `npx wrangler secret put GROQ_API_KEY`.
 3. `npx wrangler secret put EVAL_TOKEN` with a long random string (lets the eval skip the rate limit).
@@ -52,4 +54,5 @@ node scripts/eval-agent.mjs --url "$AGENT_URL" --token "$EVAL_TOKEN"
 | Answer length | 450 tokens |
 | First-token timeout | 15 s, then next provider |
 | Knowledge cache | 10 min (eval requests always refetch) |
+| Answer cache (AI Gateway) | identical requests served from cache for 1 h (`AI_CACHE_TTL`); eval requests skip it |
 | Prompt-leak guard | first 120 chars held back; a leak retracts the answer |

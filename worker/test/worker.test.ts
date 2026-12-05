@@ -10,6 +10,7 @@ import {
   events,
   installFetch,
   KNOWLEDGE,
+  openAiChunks,
   workersAiChunks,
 } from './helpers.ts';
 
@@ -194,4 +195,73 @@ test('short clean answers are released when the stream ends', async () => {
   const shortAI = { run: async () => workersAiChunks(['Yes ', '[[ais]].']) };
   const evts = await events(await handle(chatRequest(ask()), baseEnv({ AI: shortAI })));
   assert.equal(answer(evts), 'Yes [[ais]].');
+});
+
+// ---------------------------------------------------------------- AI Gateway
+
+const GW_BASE = 'https://gateway.ai.cloudflare.com/v1/acct/portfolio/groq';
+
+function recordingAI(opts: { fail?: boolean } = {}) {
+  const runs: unknown[] = [];
+  return {
+    runs,
+    run: async (_model: string, _input: unknown, options?: unknown) => {
+      runs.push(options);
+      if (opts.fail) throw new Error('4006: daily free allocation used up');
+      return workersAiChunks(['cached? ', 'maybe [[ais]]']);
+    },
+    gateway: (id: string) => ({ getUrl: async (p?: string) => GW_BASE.replace('portfolio', id).replace(/groq$/, p ?? '') }),
+  };
+}
+
+function recordGroq() {
+  const seen: { url: string; headers: Headers }[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes('/knowledge.json')) return Response.json(KNOWLEDGE);
+    seen.push({ url, headers: new Headers(init?.headers) });
+    return new Response(openAiChunks(['From ', 'Groq [[ais]]']));
+  }) as typeof fetch;
+  return seen;
+}
+
+test('routes Workers AI through the gateway with the cache TTL', async () => {
+  installFetch();
+  const ai = recordingAI();
+  await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, AI_GATEWAY_ID: 'portfolio', AI_CACHE_TTL: '600' })));
+  assert.deepEqual(ai.runs[0], { gateway: { id: 'portfolio', skipCache: false, cacheTtl: 600 } });
+});
+
+test('calls Workers AI directly when no gateway is configured', async () => {
+  installFetch();
+  const ai = recordingAI();
+  await events(await handle(chatRequest(ask()), baseEnv({ AI: ai })));
+  assert.equal(ai.runs[0], undefined);
+});
+
+test('routes the Groq fallback through the gateway with cache headers', async () => {
+  const seen = recordGroq();
+  const ai = recordingAI({ fail: true });
+  const evts = await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, GROQ_API_KEY: 'k', AI_GATEWAY_ID: 'portfolio' })));
+  assert.equal(evts[0].provider, 'groq');
+  assert.equal(seen[0].url, `${GW_BASE}/chat/completions`);
+  assert.equal(seen[0].headers.get('cf-aig-cache-ttl'), '3600');
+  assert.equal(seen[0].headers.get('cf-aig-skip-cache'), null);
+});
+
+test('eval requests skip the gateway cache on both providers', async () => {
+  const seen = recordGroq();
+  const ai = recordingAI({ fail: true });
+  const env = baseEnv({ AI: ai, GROQ_API_KEY: 'k', AI_GATEWAY_ID: 'portfolio', EVAL_TOKEN: 'secret' });
+  await events(await handle(chatRequest(ask(), { 'X-Eval-Token': 'secret' }), env));
+  assert.equal((ai.runs[0] as { gateway: { skipCache: boolean } }).gateway.skipCache, true);
+  assert.equal(seen[0].headers.get('cf-aig-skip-cache'), 'true');
+});
+
+test('Groq goes direct when the gateway URL cannot be resolved', async () => {
+  const seen = recordGroq();
+  const ai = { ...recordingAI({ fail: true }), gateway: () => ({ getUrl: async () => { throw new Error('nope'); } }) };
+  await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, GROQ_API_KEY: 'k', AI_GATEWAY_ID: 'portfolio' })));
+  assert.equal(seen[0].url, 'https://api.groq.com/openai/v1/chat/completions');
+  assert.equal(seen[0].headers.get('cf-aig-cache-ttl'), null);
 });

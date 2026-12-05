@@ -16,6 +16,18 @@ export type ProviderName = 'workers-ai' | 'groq';
 export interface GenOptions {
   maxTokens: number;
   temperature: number;
+  /** Bypass the AI Gateway response cache (eval runs grade fresh answers). */
+  skipCache?: boolean;
+}
+
+/**
+ * Cloudflare AI Gateway settings. Identical requests (same model, system prompt,
+ * history and question) are answered from the gateway cache for `cacheTtl` seconds.
+ * The system prompt embeds knowledge.json, so a content deploy changes every key.
+ */
+export interface GatewayConfig {
+  id: string;
+  cacheTtl: number;
 }
 
 export interface Provider {
@@ -24,7 +36,9 @@ export interface Provider {
 }
 
 export interface AiBinding {
-  run(model: string, input: unknown): Promise<unknown>;
+  run(model: string, input: unknown, options?: { gateway?: { id: string; skipCache?: boolean; cacheTtl?: number } }): Promise<unknown>;
+  /** Present on the real binding: resolves a provider's AI Gateway base URL without hard-coding the account id. */
+  gateway?(id: string): { getUrl(provider?: string): Promise<string> };
 }
 
 export class ProviderError extends Error {
@@ -75,19 +89,18 @@ async function* textDeltas(body: ReadableStream<Uint8Array>): AsyncGenerator<str
   }
 }
 
-export function workersAI(ai: AiBinding | undefined, model: string): Provider | null {
+export function workersAI(ai: AiBinding | undefined, model: string, gateway?: GatewayConfig): Provider | null {
   if (!ai) return null;
   return {
     name: 'workers-ai',
     async stream(messages, opts) {
       let out: unknown;
       try {
-        out = await ai.run(model, {
-          messages,
-          stream: true,
-          max_tokens: opts.maxTokens,
-          temperature: opts.temperature,
-        });
+        out = await ai.run(
+          model,
+          { messages, stream: true, max_tokens: opts.maxTokens, temperature: opts.temperature },
+          gateway ? { gateway: { id: gateway.id, skipCache: !!opts.skipCache, cacheTtl: gateway.cacheTtl } } : undefined,
+        );
       } catch (err) {
         // Includes the "daily free allocation exceeded" error once the quota is used up.
         throw new ProviderError('workers-ai', String((err as Error)?.message ?? err).slice(0, 200));
@@ -98,18 +111,36 @@ export function workersAI(ai: AiBinding | undefined, model: string): Provider | 
   };
 }
 
+const GROQ_DIRECT = 'https://api.groq.com/openai/v1/chat/completions';
+
+/**
+ * Groq, optionally through AI Gateway. `gateway.baseUrl` resolves the gateway's Groq base
+ * URL (e.g. https://gateway.ai.cloudflare.com/v1/<account>/<id>/groq).
+ */
 export function groq(
   apiKey: string | undefined,
   model: string,
   fetchImpl: typeof fetch = fetch,
+  gateway?: GatewayConfig & { baseUrl: () => Promise<string> },
 ): Provider | null {
   if (!apiKey) return null;
   return {
     name: 'groq',
     async stream(messages, opts) {
-      const res = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
+      const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+      let url = GROQ_DIRECT;
+      if (gateway) {
+        try {
+          url = `${(await gateway.baseUrl()).replace(/\/+$/, '')}/chat/completions`;
+          headers['cf-aig-cache-ttl'] = String(gateway.cacheTtl);
+          if (opts.skipCache) headers['cf-aig-skip-cache'] = 'true';
+        } catch {
+          url = GROQ_DIRECT; // gateway lookup failed: go direct rather than lose the fallback
+        }
+      }
+      const res = await fetchImpl(url, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           model,
           messages,
