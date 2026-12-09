@@ -11,8 +11,11 @@ binding = "AI"
 [vars]
 KNOWLEDGE_URL = "https://anas325.github.io/knowledge.json"
 ALLOWED_ORIGINS = "https://anas325.github.io,http://localhost:4321"
-WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-GROQ_MODEL = "openai/gpt-oss-120b"
+WORKERS_AI_MODEL = "@cf/qwen/qwen3.8-27b"
+GROQ_MODEL = "qwen/qwen3.8-27b"
+# Reasoning off on both providers: answers come straight away, no thinking tokens.
+WORKERS_AI_THINKING = "off"
+GROQ_REASONING_EFFORT = "none"
 # AI Gateway response cache for both providers. Create a gateway with this id in the
 # dashboard (AI > AI Gateway) BEFORE deploying, or remove this line to call providers directly.
 AI_GATEWAY_ID = "portfolio"

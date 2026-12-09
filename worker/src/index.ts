@@ -40,6 +40,10 @@ export interface Env {
   AI_GATEWAY_ID?: string;
   /** Seconds a cached answer is served for. Default 3600. */
   AI_CACHE_TTL?: string;
+  /** "off" asks Workers AI to skip thinking (Qwen 3.x chat template: enable_thinking=false). */
+  WORKERS_AI_THINKING?: string;
+  /** Sent to Groq as reasoning_effort when set ("none" disables thinking on Qwen 3.8). */
+  GROQ_REASONING_EFFORT?: string;
 }
 
 interface Ctx {
@@ -67,8 +71,8 @@ const REFUSAL: Record<Lang, string> = {
   fr: 'Je ne peux pas partager ma configuration, mais je réponds volontiers à vos questions sur les projets, les expériences et les compétences d’Anas.',
 };
 
-const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+const DEFAULT_WORKERS_AI_MODEL = '@cf/qwen/qwen3.8-27b';
+const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CACHE_TTL = 3600;
 
 // ---------------------------------------------------------------- knowledge
@@ -146,14 +150,23 @@ function gatewayFor(env: Env): GatewayConfig | undefined {
   return { id, cacheTtl: Number.isFinite(ttl) && ttl > 0 ? Math.floor(ttl) : DEFAULT_CACHE_TTL };
 }
 
+function workersAiExtra(env: Env): Record<string, unknown> {
+  return env.WORKERS_AI_THINKING?.trim().toLowerCase() === 'off' ? { chat_template_kwargs: { enable_thinking: false } } : {};
+}
+
+function groqExtra(env: Env): Record<string, unknown> {
+  const effort = env.GROQ_REASONING_EFFORT?.trim();
+  return effort ? { reasoning_effort: effort } : {};
+}
+
 function providersFor(env: Env): Provider[] {
   const gw = gatewayFor(env);
   const ai = env.AI;
   // Groq goes through the gateway only when the AI binding can resolve its URL.
   const groqGw = gw && ai?.gateway ? { ...gw, baseUrl: () => ai.gateway!(gw.id).getUrl('groq') } : undefined;
   return [
-    workersAI(ai, env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL, gw),
-    groq(env.GROQ_API_KEY, env.GROQ_MODEL || DEFAULT_GROQ_MODEL, fetch, groqGw),
+    workersAI(ai, env.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL, gw, workersAiExtra(env)),
+    groq(env.GROQ_API_KEY, env.GROQ_MODEL || DEFAULT_GROQ_MODEL, fetch, groqGw, groqExtra(env)),
   ].filter((p): p is Provider => p !== null);
 }
 

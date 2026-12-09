@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { handle, validate, resetKnowledgeCache, LIMITS } from '../src/index.ts';
-import { openWithFallback, type Provider } from '../src/providers.ts';
+import { openWithFallback, stripThinking, type Provider } from '../src/providers.ts';
 import {
   answer,
   ask,
@@ -264,4 +264,56 @@ test('Groq goes direct when the gateway URL cannot be resolved', async () => {
   await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, GROQ_API_KEY: 'k', AI_GATEWAY_ID: 'portfolio' })));
   assert.equal(seen[0].url, 'https://api.groq.com/openai/v1/chat/completions');
   assert.equal(seen[0].headers.get('cf-aig-cache-ttl'), null);
+});
+
+// ---------------------------------------------------------------- reasoning off
+
+function captureGroqBody() {
+  const bodies: Record<string, unknown>[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes('/knowledge.json')) return Response.json(KNOWLEDGE);
+    bodies.push(JSON.parse(String(init?.body)));
+    return new Response(openAiChunks(['ok [[ais]]']));
+  }) as typeof fetch;
+  return bodies;
+}
+
+test('sends reasoning-off settings to both providers when configured', async () => {
+  const bodies = captureGroqBody();
+  const inputs: Record<string, unknown>[] = [];
+  const ai = {
+    run: async (_m: string, input: unknown) => {
+      inputs.push(input as Record<string, unknown>);
+      throw new Error('quota');
+    },
+  };
+  const env = baseEnv({ AI: ai, GROQ_API_KEY: 'k', WORKERS_AI_THINKING: 'off', GROQ_REASONING_EFFORT: 'none' });
+  await events(await handle(chatRequest(ask()), env));
+  assert.deepEqual(inputs[0].chat_template_kwargs, { enable_thinking: false });
+  assert.equal(bodies[0].reasoning_effort, 'none');
+  assert.equal(bodies[0].max_completion_tokens, LIMITS.maxTokens);
+  assert.equal(bodies[0].model, 'qwen/qwen3.8-27b');
+});
+
+test('sends no reasoning settings when not configured', async () => {
+  const bodies = captureGroqBody();
+  const inputs: Record<string, unknown>[] = [];
+  const ai = { run: async (_m: string, input: unknown) => { inputs.push(input as Record<string, unknown>); throw new Error('quota'); } };
+  await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, GROQ_API_KEY: 'k' })));
+  assert.equal(inputs[0].chat_template_kwargs, undefined);
+  assert.equal(bodies[0].reasoning_effort, undefined);
+});
+
+async function collect(parts: string[]) {
+  let out = '';
+  for await (const t of stripThinking((async function* () { yield* parts; })())) out += t;
+  return out;
+}
+
+test('strips <think> blocks, including tags split across chunks', async () => {
+  assert.equal(await collect(['<think>plan it</think>Answer [[ais]]']), 'Answer [[ais]]');
+  assert.equal(await collect(['<thi', 'nk>hm', 'm</th', 'ink>', 'Hi ', 'there']), 'Hi there');
+  assert.equal(await collect(['a < b and ', '<b>bold</b>']), 'a < b and <b>bold</b>');
+  assert.equal(await collect(['plain answer']), 'plain answer');
 });

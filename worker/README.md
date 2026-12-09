@@ -1,7 +1,7 @@
 # Portfolio assistant (Cloudflare Worker)
 
 The "Ask about Anas" agent. The site publishes `/knowledge.json` at build time; this Worker
-loads it, guards the request and streams an answer from Workers AI (Llama 3.3 70B), falling
+loads it, guards the request and streams an answer from Workers AI (Qwen 3.8 27B, thinking off), falling
 back to Groq when Workers AI errors, times out or runs out of its free daily quota.
 Design notes: `src/content/projects/en/portfolio-agent.mdx`.
 

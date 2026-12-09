@@ -89,7 +89,51 @@ async function* textDeltas(body: ReadableStream<Uint8Array>): AsyncGenerator<str
   }
 }
 
-export function workersAI(ai: AiBinding | undefined, model: string, gateway?: GatewayConfig): Provider | null {
+/**
+ * Drop `<think>…</think>` blocks from a text stream, even when a tag is split across
+ * chunks. A safety net for reasoning models whose thinking leaks into the answer text.
+ */
+export async function* stripThinking(src: AsyncIterable<string>): AsyncGenerator<string> {
+  const OPEN = '<think>';
+  const CLOSE = '</think>';
+  let buf = '';
+  let inside = false;
+  for await (const chunk of src) {
+    buf += chunk;
+    while (true) {
+      const tag = inside ? CLOSE : OPEN;
+      const at = buf.indexOf(tag);
+      if (at >= 0) {
+        if (!inside && at > 0) yield buf.slice(0, at);
+        buf = buf.slice(at + tag.length);
+        inside = !inside;
+        continue;
+      }
+      // Keep a tail that could be the start of a split tag; emit the rest.
+      let keep = 0;
+      for (let k = Math.min(tag.length - 1, buf.length); k > 0; k--) {
+        if (tag.startsWith(buf.slice(-k))) {
+          keep = k;
+          break;
+        }
+      }
+      if (!inside && buf.length > keep) yield buf.slice(0, buf.length - keep);
+      buf = buf.slice(buf.length - keep);
+      break;
+    }
+  }
+  if (!inside && buf) yield buf;
+}
+
+/** Extra request fields per provider, e.g. to switch a reasoning model's thinking off. */
+export type ExtraInput = Record<string, unknown>;
+
+export function workersAI(
+  ai: AiBinding | undefined,
+  model: string,
+  gateway?: GatewayConfig,
+  extra: ExtraInput = {},
+): Provider | null {
   if (!ai) return null;
   return {
     name: 'workers-ai',
@@ -98,7 +142,7 @@ export function workersAI(ai: AiBinding | undefined, model: string, gateway?: Ga
       try {
         out = await ai.run(
           model,
-          { messages, stream: true, max_tokens: opts.maxTokens, temperature: opts.temperature },
+          { ...extra, messages, stream: true, max_tokens: opts.maxTokens, temperature: opts.temperature },
           gateway ? { gateway: { id: gateway.id, skipCache: !!opts.skipCache, cacheTtl: gateway.cacheTtl } } : undefined,
         );
       } catch (err) {
@@ -106,7 +150,7 @@ export function workersAI(ai: AiBinding | undefined, model: string, gateway?: Ga
         throw new ProviderError('workers-ai', String((err as Error)?.message ?? err).slice(0, 200));
       }
       if (!(out instanceof ReadableStream)) throw new ProviderError('workers-ai', 'expected a stream');
-      return textDeltas(out as ReadableStream<Uint8Array>);
+      return stripThinking(textDeltas(out as ReadableStream<Uint8Array>));
     },
   };
 }
@@ -122,6 +166,7 @@ export function groq(
   model: string,
   fetchImpl: typeof fetch = fetch,
   gateway?: GatewayConfig & { baseUrl: () => Promise<string> },
+  extra: ExtraInput = {},
 ): Provider | null {
   if (!apiKey) return null;
   return {
@@ -142,15 +187,16 @@ export function groq(
         method: 'POST',
         headers,
         body: JSON.stringify({
+          ...extra,
           model,
           messages,
           stream: true,
-          max_tokens: opts.maxTokens,
+          max_completion_tokens: opts.maxTokens,
           temperature: opts.temperature,
         }),
       });
       if (!res.ok || !res.body) throw new ProviderError('groq', `HTTP ${res.status}`);
-      return textDeltas(res.body);
+      return stripThinking(textDeltas(res.body));
     },
   };
 }
