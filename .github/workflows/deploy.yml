@@ -49,12 +49,37 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # Content changes reach the agent through /knowledge.json, so re-grade it on every site deploy.
+  # Content changes reach the agent through /knowledge.json, so re-grade it on site deploys that touch that content.
   # Optional and non-blocking: set repo variable AGENT_EVAL=off (or untick run_eval on a manual
   # run) to skip it; a failing eval shows as a warning and never fails the deploy.
-  agent-eval:
+  # Only content that feeds /knowledge.json can change the agent's answers, so purely visual
+  # frontend changes (components, styles, layouts, pages) skip the eval. Manual runs always eval.
+  knowledge-changes:
     needs: deploy
-    if: ${{ vars.AGENT_URL != '' && (github.event_name != 'workflow_dispatch' || inputs.run_eval) && vars.AGENT_EVAL != 'off' }}
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -E '^(src/content/|src/data/|src/i18n/|src/lib/content|src/pages/knowledge\.json\.ts|src/content\.config|evals/|scripts/eval-agent\.mjs|worker/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Only frontend files changed; skipping agent eval."
+          fi
+
+  agent-eval:
+    needs: [deploy, knowledge-changes]
+    if: ${{ needs.knowledge-changes.outputs.changed == 'true' && vars.AGENT_URL != '' && (github.event_name != 'workflow_dispatch' || inputs.run_eval) && vars.AGENT_EVAL != 'off' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
