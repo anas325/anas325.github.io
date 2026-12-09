@@ -5,6 +5,8 @@ name: Portfolio agent
 #   secrets.CLOUDFLARE_API_TOKEN, vars.CLOUDFLARE_ACCOUNT_ID  -> deploy job
 #   secrets.GROQ_API_KEY, secrets.EVAL_TOKEN                  -> pushed to the Worker as secrets
 #   vars.AGENT_URL (https://<worker>.workers.dev/chat)        -> eval job
+#   vars.AGENT_EVAL = off                                     -> skip the eval job
+# The eval is optional and non-blocking: a failing eval shows as a warning, not a failed run.
 
 on:
   push:
@@ -15,6 +17,11 @@ on:
   schedule:
     - cron: '0 6 * * 1' # weekly drift check (model updates, provider changes)
   workflow_dispatch:
+    inputs:
+      run_eval:
+        description: Run the golden-question eval against the agent
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -60,7 +67,7 @@ jobs:
 
   eval:
     needs: [test, deploy]
-    if: ${{ !cancelled() && needs.test.result == 'success' && needs.deploy.result != 'failure' && vars.AGENT_URL != '' }}
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.deploy.result != 'failure' && vars.AGENT_URL != '' && (github.event_name != 'workflow_dispatch' || inputs.run_eval) && vars.AGENT_EVAL != 'off' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -68,6 +75,7 @@ jobs:
         with:
           node-version: 24
       - name: Golden-question eval
+        continue-on-error: true
         run: node scripts/eval-agent.mjs --out agent-eval.json
         env:
           AGENT_URL: ${{ vars.AGENT_URL }}

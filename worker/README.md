@@ -37,6 +37,9 @@ cd worker && npm run mock  # fake model; MOCK_FAIL=ai (fallback) or MOCK_FAIL=al
    - optional, for CI deploys: secret `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers"),
      variable `CLOUDFLARE_ACCOUNT_ID`, and secret `GROQ_API_KEY`
 6. Push to `main`. The site rebuilds with the widget, and the eval job grades the live agent.
+   The eval is optional and non-blocking: a failing eval shows as a warning, never a failed run.
+   Set the repo variable `AGENT_EVAL` to `off` to skip it everywhere, or untick `run_eval`
+   when starting a workflow by hand.
 
 Run the eval by hand at any time:
 

@@ -68,7 +68,7 @@ const REFUSAL: Record<Lang, string> = {
 };
 
 const DEFAULT_WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
 const DEFAULT_CACHE_TTL = 3600;
 
 // ---------------------------------------------------------------- knowledge

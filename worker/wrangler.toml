@@ -12,7 +12,7 @@ binding = "AI"
 KNOWLEDGE_URL = "https://anas325.github.io/knowledge.json"
 ALLOWED_ORIGINS = "https://anas325.github.io,http://localhost:4321"
 WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 # AI Gateway response cache for both providers. Create a gateway with this id in the
 # dashboard (AI > AI Gateway) BEFORE deploying, or remove this line to call providers directly.
 AI_GATEWAY_ID = "portfolio"
