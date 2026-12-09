@@ -1,0 +1,119 @@
+---
+/**
+ * Infinite, two-row tech marquee. Pure CSS (no JS): each row holds two identical
+ * copies of its track and translates by -100% of one copy, so the loop is seamless.
+ * Logos come from simple-icons (monochrome, inlined at build time). Pauses on hover,
+ * stops under prefers-reduced-motion, fades at the edges.
+ */
+import {
+  siPython, siApachekafka, siApachespark, siApacheairflow, siMinio, siPostgresql, siNeo4j,
+  siScrapy, siGrafana, siLanggraph, siOllama, siMlflow, siScikitlearn, siQuarto,
+  siTypescript, siAstro, siCloudflareworkers, siStreamlit, siDocker, siGithubactions,
+} from 'simple-icons';
+
+const rows: { label: string; items: { name: string; icon: { path: string } }[]; reverse?: boolean }[] = [
+  {
+    label: 'Data & streaming',
+    items: [
+      { name: 'Python', icon: siPython },
+      { name: 'Kafka', icon: siApachekafka },
+      { name: 'Spark', icon: siApachespark },
+      { name: 'Airflow', icon: siApacheairflow },
+      { name: 'PostgreSQL', icon: siPostgresql },
+      { name: 'MinIO', icon: siMinio },
+      { name: 'Neo4j', icon: siNeo4j },
+      { name: 'Scrapy', icon: siScrapy },
+      { name: 'Grafana', icon: siGrafana },
+    ],
+  },
+  {
+    label: 'AI & platform',
+    reverse: true,
+    items: [
+      { name: 'LangGraph', icon: siLanggraph },
+      { name: 'Ollama', icon: siOllama },
+      { name: 'MLflow', icon: siMlflow },
+      { name: 'scikit-learn', icon: siScikitlearn },
+      { name: 'Streamlit', icon: siStreamlit },
+      { name: 'Quarto', icon: siQuarto },
+      { name: 'TypeScript', icon: siTypescript },
+      { name: 'Astro', icon: siAstro },
+      { name: 'Cloudflare Workers', icon: siCloudflareworkers },
+      { name: 'Docker', icon: siDocker },
+      { name: 'GitHub Actions', icon: siGithubactions },
+    ],
+  },
+];
+---
+
+<section class="marquee" aria-label="Technologies I use">
+  <div class="marquee__rows">
+    {rows.map((row) => (
+      <div class={`row${row.reverse ? ' row--reverse' : ''}`}>
+        <ul class="track" aria-label={row.label}>
+          {row.items.map((item) => <li class="chip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon.path} /></svg>
+              {item.name}
+            </li>)}
+        </ul>
+        <ul class="track" aria-hidden="true">
+          {row.items.map((item) => <li class="chip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon.path} /></svg>
+              {item.name}
+            </li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .marquee {
+    padding-block: var(--space-8);
+    border-block: var(--rule) solid var(--border);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .marquee__rows { display: flex; flex-direction: column; gap: var(--space-3); }
+  .row { display: flex; width: max-content; }
+  .track {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-3);
+    padding-right: var(--space-3);
+    margin: 0;
+    list-style: none;
+    animation: scroll 50s linear infinite;
+  }
+  .row--reverse .track { animation-direction: reverse; animation-duration: 58s; }
+  .marquee:hover .track { animation-play-state: paused; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    white-space: nowrap;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: var(--rule) solid var(--border);
+    border-radius: 999px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .chip svg { width: 1.05rem; height: 1.05rem; fill: currentColor; flex-shrink: 0; }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+  @keyframes scroll {
+    to { transform: translateX(-100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+    .row { width: auto; flex-wrap: wrap; justify-content: center; }
+    .track[aria-hidden='true'] { display: none; }
+    .track { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+    .marquee { -webkit-mask-image: none; mask-image: none; }
+  }
+</style>

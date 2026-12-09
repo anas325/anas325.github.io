@@ -1,16 +1,14 @@
 ---
 import Base from '@/layouts/Base.astro';
 import HeroPipeline from '@/components/HeroPipeline.astro';
-import KpiBoard from '@/components/KpiBoard.astro';
-import StackChart from '@/components/StackChart.astro';
+import TechMarquee from '@/components/TechMarquee.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import Timeline from '@/components/Timeline.astro';
-import PostList from '@/components/PostList.astro';
 import Contact from '@/components/Contact.astro';
 import Accent from '@/components/Accent.astro';
 import AskAgent from '@/components/AskAgent.astro';
 import { getSite } from '@/data';
-import { getPosts, getProjects } from '@/lib/content';
+import { getProjects } from '@/lib/content';
 import { langPaths, localePath, useTranslations, type Lang } from '@/i18n/utils';
 
 export const getStaticPaths = langPaths;
@@ -19,7 +17,6 @@ const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const site = getSite();
 const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(0, 3);
-const posts = (await getPosts(lang)).slice(0, 3);
 ---
 
 <Base lang={lang} title={t.meta.siteTitle} description={t.meta.siteDescription}>
@@ -50,10 +47,7 @@ const posts = (await getPosts(lang)).slice(0, 3);
   </section>
   </div>
 
-  <section class="container board" aria-label={t.kpis.title}>
-    <KpiBoard lang={lang} />
-    <StackChart lang={lang} stacks={featured.map((p) => p.data.stack)} limit={5} />
-  </section>
+  <TechMarquee />
 
   <section id="projects" class="section container" aria-labelledby="projects-title">
     <div class="section-head">
@@ -84,15 +78,6 @@ const posts = (await getPosts(lang)).slice(0, 3);
       <h2 id="experience-title"><Accent text={t.experience.title} /></h2>
     </div>
     <Timeline lang={lang} />
-  </section>
-
-  <section id="writing" class="section container" aria-labelledby="writing-title">
-    <div class="section-head">
-      <span class="label">{t.blog.label}</span>
-      <h2 id="writing-title"><Accent text={t.blog.title} /></h2>
-      <a class="more" href={localePath(lang, 'blog')}>{t.blog.all} →</a>
-    </div>
-    <PostList lang={lang} posts={posts} />
   </section>
 
   <section id="contact" class="section container" aria-labelledby="contact-title">

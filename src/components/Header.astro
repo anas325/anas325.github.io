@@ -14,10 +14,12 @@ const site = getSite();
 const path = Astro.url.pathname;
 const home = localePath(lang);
 
+const isHome = path === home || path === home.replace(/\/$/, '');
+
 const items = [
-  { href: localePath(lang, 'projects'), label: t.nav.projects, match: '/projects/' },
+  { href: home, label: t.nav.home, current: isHome },
+  { href: localePath(lang, 'projects'), label: t.nav.projects, current: path.includes('/projects/') },
   { href: `${home}#experience`, label: t.nav.experience },
-  { href: localePath(lang, 'blog'), label: t.nav.blog, match: '/blog/' },
   { href: `${home}#contact`, label: t.nav.contact },
 ];
 ---
@@ -32,7 +34,7 @@ const items = [
       <ul>
         {items.map((item) => (
           <li>
-            <a href={item.href} aria-current={item.match && path.includes(item.match) ? 'page' : undefined}>
+            <a href={item.href} aria-current={item.current ? 'page' : undefined}>
               {item.label}
             </a>
           </li>
