@@ -56,6 +56,11 @@
   --dur-fast: 120ms;
   --dur: 220ms;
 
+  /* Metro-map line colors (same in both themes) */
+  --line-data: #1d9e75;
+  --line-ai: #7f77dd;
+  --line-branch: #888780;
+
   /* ---- Color: dark (default) ---- */
   color-scheme: dark;
   --bg: #09090b;

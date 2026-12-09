@@ -1,132 +1,162 @@
 ---
 /**
- * Signature hero element: animated pipeline diagram.
- * Two SVGs share the same nodes — a U-shaped flow on wide screens and a
- * vertical flow below 48rem. Hover/focus a layer to list the projects using it.
- * Particles are a dashed stroke whose offset animates (CSS only); they stop
- * under prefers-reduced-motion and remain as a static dotted line.
+ * Signature hero element: a two-line metro map. The data-engineering line (teal)
+ * and the AI-engineering line (purple) meet at the Lakehouse interchange; a grey
+ * dashed branch leads to computer vision. Hover/focus a station to see its skills
+ * and the projects behind it.
+ *
+ * Two SVGs share the same stations: a wide one (lines run left to right) and a
+ * narrow one (lines run top to bottom), switched with CSS only. Travelling dots
+ * are an animated dashed overlay (CSS only, off under prefers-reduced-motion).
+ * Without JS every station and label is visible and the panel shows its default text.
  */
 import { useTranslations, type Lang } from '@/i18n/utils';
-import type { LAYERS } from '@/content.config';
+import { STATIONS, type Station } from '@/data/pipeline';
 
-type Layer = (typeof LAYERS)[number];
 export interface Props {
   lang: Lang;
-  projects: { title: string; href: string; layers: Layer[] }[];
+  projects: { slug: string; title: string; href: string }[];
 }
 
 const { lang, projects } = Astro.props;
 const t = useTranslations(lang);
-const L = t.layers;
+const M = t.metro;
 
-const usage: Record<string, { title: string; href: string }[]> = {};
-for (const p of projects) for (const layer of p.layers) (usage[layer] ??= []).push({ title: p.title, href: p.href });
+const bySlug = new Map(projects.map((p) => [p.slug, p]));
+const extra = M.projects as Record<string, string>;
+const info = M.stations as Record<string, { name: string; skills: string }>;
 
-type Box = { id: Layer; x: number; y: number; w: number; h: number };
-const meta: Record<Layer, { label: string; sub: string }> = {
-  sources: { label: L.sources, sub: L.sourcesSub },
-  kafka: { label: L.kafka, sub: L.kafkaSub },
-  spark: { label: L.spark, sub: L.sparkSub },
-  lake: { label: L.lake, sub: L.lakeSub },
-  models: { label: L.models, sub: L.modelsSub },
-  dashboard: { label: L.dashboard, sub: L.dashboardSub },
-};
-const tiers = [L.bronze, L.silver, L.gold];
+// What the panel shows for each station (resolved once, serialised for the script).
+const panel: Record<string, { name: string; skills: string; line: string; projects: { t: string; h?: string }[] }> = {};
+for (const s of STATIONS) {
+  panel[s.id] = {
+    name: info[s.id]!.name,
+    skills: info[s.id]!.skills,
+    line: s.line,
+    projects: s.projects.map((ref) => {
+      const p = bySlug.get(ref);
+      return p ? { t: p.title, h: p.href } : { t: extra[ref] ?? ref };
+    }),
+  };
+}
 
-// Wide layout (U-shape)
-const wide: Box[] = [
-  { id: 'sources', x: 10, y: 24, w: 130, h: 58 },
-  { id: 'kafka', x: 215, y: 24, w: 130, h: 58 },
-  { id: 'spark', x: 420, y: 24, w: 130, h: 58 },
-  { id: 'lake', x: 420, y: 140, w: 130, h: 170 },
-  { id: 'models', x: 215, y: 196, w: 130, h: 58 },
-  { id: 'dashboard', x: 10, y: 196, w: 130, h: 58 },
+const ofLine = (line: Station['line']) => STATIONS.filter((s) => s.line === line);
+const hub = STATIONS.find((s) => s.id === 'lakehouse')!;
+const vision = STATIONS.find((s) => s.id === 'vision')!;
+
+type Pos = { x: number; y: number; pos: 'above' | 'below' | 'right' | 'left' | 'inside' };
+const at = (s: Station, kind: 'wide' | 'tall'): Pos =>
+  kind === 'wide' ? { x: s.x, y: s.y, pos: s.labelPos } : { x: s.tall.x, y: s.tall.y, pos: s.tall.labelPos };
+
+const anchor = { above: 'middle', below: 'middle', inside: 'middle', right: 'start', left: 'end' } as const;
+const labelX = (p: Pos) => (p.pos === 'right' ? p.x + 16 : p.pos === 'left' ? p.x - 16 : p.x);
+const labelY = (p: Pos) => (p.pos === 'above' ? p.y - 18 : p.pos === 'below' ? p.y + (p.x === 180 ? 26 : 28) : p.y + 4.5);
+
+// Line geometry. Segments stop at the capsule edges and never run through it.
+const layouts = [
+  {
+    kind: 'wide' as const,
+    vb: '0 0 680 310',
+    data: ['M60 80 H312', 'M348 80 H610'],
+    ai: ['M60 200 H312', 'M348 200 H610'],
+    capsule: { x: 312, y: 60, w: 36, h: 160, rx: 18 },
+    dots: [[312, 80, 'data'], [348, 80, 'data'], [312, 200, 'ai'], [348, 200, 'ai']] as [number, number, string][],
+    spur: 'M330 220 V274',
+    hubLabel: { x: 330, y: 40 },
+  },
+  {
+    kind: 'tall' as const,
+    vb: '0 0 360 440',
+    data: ['M96 40 V206', 'M96 242 V346'],
+    ai: ['M264 40 V206', 'M264 242 V402'],
+    capsule: { x: 66, y: 206, w: 228, h: 36, rx: 18 },
+    dots: [[96, 206, 'data'], [96, 242, 'data'], [264, 206, 'ai'], [264, 242, 'ai']] as [number, number, string][],
+    spur: 'M180 242 V306',
+    hubLabel: { x: 180, y: 229 },
+  },
 ];
-const wideEdges = ['M140 53 H215', 'M345 53 H420', 'M485 82 V140', 'M420 225 H345', 'M215 225 H140'];
-
-// Narrow layout (vertical)
-const tall: Box[] = [
-  { id: 'sources', x: 60, y: 8, w: 200, h: 52 },
-  { id: 'kafka', x: 60, y: 92, w: 200, h: 52 },
-  { id: 'spark', x: 60, y: 176, w: 200, h: 52 },
-  { id: 'lake', x: 60, y: 260, w: 200, h: 104 },
-  { id: 'models', x: 60, y: 396, w: 200, h: 52 },
-  { id: 'dashboard', x: 60, y: 480, w: 200, h: 52 },
-];
-const tallEdges = ['M160 60 V92', 'M160 144 V176', 'M160 228 V260', 'M160 364 V396', 'M160 448 V480'];
-
-const nodeLabel = (id: Layer) => {
-  const n = usage[id]?.length ?? 0;
-  return `${meta[id].label} — ${meta[id].sub}. ${t.hero.usedIn}: ${n ? usage[id]!.map((p) => p.title).join(', ') : '—'}`;
-};
 ---
 
-<figure class="pipeline panel" data-pipeline data-usage={JSON.stringify(usage)} data-used-in={t.hero.usedIn} data-none={t.hero.noProjects} data-idle={t.hero.inspectorIdle}>
+<figure
+  class="pipeline panel"
+  data-pipeline
+  data-stations={JSON.stringify(panel)}
+  data-idle={M.idle}
+>
   <div class="pipeline__bar">
     <span class="label">pipeline.yml</span>
     <span class="status mono"><span class="pulse" aria-hidden="true"></span>streaming</span>
   </div>
 
-  {[{ kind: 'wide', boxes: wide, edges: wideEdges, vb: '0 0 560 330' }, { kind: 'tall', boxes: tall, edges: tallEdges, vb: '0 0 320 540' }].map((v) => (
+  {layouts.map((v) => (
     <svg class={`pipeline__svg pipeline__svg--${v.kind}`} viewBox={v.vb} role="group" aria-labelledby={`pl-title-${v.kind}`}>
       <title id={`pl-title-${v.kind}`}>{t.hero.diagramTitle}. {t.hero.diagramDesc}</title>
-      <defs>
-        <marker id={`arrow-${v.kind}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L8 4 L0 8 z" class="arrowhead" />
-        </marker>
-      </defs>
 
-      <g class="edges" aria-hidden="true">
-        {v.edges.map((d) => (
-          <>
-            <path d={d} class="edge" marker-end={`url(#arrow-${v.kind})`} />
-            <path d={d} class="flow" />
-          </>
-        ))}
-      </g>
-
-      {v.boxes.map((b) => (
-        <g class="node" data-layer={b.id} tabindex="0" role="button" aria-label={nodeLabel(b.id)} aria-controls="pipeline-inspector">
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="8" class="node__box" />
-          {b.id === 'lake' ? (
-            v.kind === 'wide' ? (
+      {(['data', 'ai'] as const).map((line) => (
+        <g class={`g-line g-${line}`}>
+          <g aria-hidden="true">
+            {v[line].map((d) => (
               <>
-                <text x={b.x + 14} y={b.y + 24} class="node__label">{meta.lake.label}</text>
-                <text x={b.x + 14} y={b.y + 39} class="node__sub">{meta.lake.sub}</text>
-                {tiers.map((tier, i) => (
-                  <g>
-                    <rect x={b.x + 12} y={b.y + 52 + i * 38} width={b.w - 24} height="30" rx="5" class={`tier tier--${i}`} />
-                    <text x={b.x + 24} y={b.y + 71 + i * 38} class="tier__label">{tier}</text>
-                  </g>
-                ))}
+                <path d={d} class={`track track--${line}`} />
+                <path d={d} class="flow" />
               </>
-            ) : (
-              <>
-                <text x={b.x + 14} y={b.y + 24} class="node__label">{meta.lake.label}</text>
-                <text x={b.x + b.w - 14} y={b.y + 24} text-anchor="end" class="node__sub">{meta.lake.sub}</text>
-                {tiers.map((tier, i) => (
-                  <g>
-                    <rect x={b.x + 12 + i * 60} y={b.y + 44} width="56" height="44" rx="5" class={`tier tier--${i}`} />
-                    <text x={b.x + 40 + i * 60} y={b.y + 70} text-anchor="middle" class="tier__label">{tier}</text>
-                  </g>
-                ))}
-              </>
-            )
-          ) : (
-            <>
-              <text x={b.x + 14} y={b.y + b.h / 2 - 3} class="node__label">{meta[b.id].label}</text>
-              <text x={b.x + 14} y={b.y + b.h / 2 + 13} class="node__sub">{meta[b.id].sub}</text>
-            </>
-          )}
-          <circle cx={b.x + b.w - 12} cy={b.y + 12} r="3" class="node__dot" />
+            ))}
+          </g>
+          {ofLine(line).map((s) => {
+            const p = at(s, v.kind);
+            return (
+              <g class={`station st--${line}`} data-id={s.id} tabindex="0" role="button" aria-label={info[s.id]!.name} aria-controls="pipeline-panel">
+                <circle class="hit" cx={p.x} cy={p.y} r="20" />
+                <circle class="ring" cx={p.x} cy={p.y} r="14" />
+                <circle class="marker" cx={p.x} cy={p.y} r="7" />
+                <text class="lbl" x={labelX(p)} y={labelY(p)} text-anchor={anchor[p.pos]}>{info[s.id]!.name}</text>
+              </g>
+            );
+          })}
         </g>
       ))}
+
+      <g class="station st--hub" data-id={hub.id} tabindex="0" role="button" aria-label={info[hub.id]!.name} aria-controls="pipeline-panel">
+        <rect class="hit" x={v.capsule.x - 8} y={v.capsule.y - 8} width={v.capsule.w + 16} height={v.capsule.h + 16} rx={v.capsule.rx + 8} />
+        <rect class="capsule" x={v.capsule.x} y={v.capsule.y} width={v.capsule.w} height={v.capsule.h} rx={v.capsule.rx} />
+        {v.dots.map(([cx, cy, line]) => <circle class={`hubdot hubdot--${line}`} cx={cx} cy={cy} r="4" />)}
+        <text
+          class="lbl lbl--hub"
+          x={v.hubLabel.x}
+          y={v.hubLabel.y}
+          text-anchor="middle"
+        >{info[hub.id]!.name}</text>
+      </g>
+
+      <g class="g-branch">
+        <path d={v.spur} class="spur" aria-hidden="true" />
+        {(() => {
+          const p = at(vision, v.kind);
+          return (
+            <g class="station st--branch" data-id={vision.id} tabindex="0" role="button" aria-label={info[vision.id]!.name} aria-controls="pipeline-panel">
+              <circle class="hit" cx={p.x} cy={p.y} r="18" />
+              <circle class="ring" cx={p.x} cy={p.y} r="12" />
+              <circle class="marker" cx={p.x} cy={p.y} r="6" />
+              <text class="lbl lbl--branch" x={labelX(p)} y={labelY(p)} text-anchor={anchor[p.pos]}>{info[vision.id]!.name}</text>
+            </g>
+          );
+        })()}
+      </g>
     </svg>
   ))}
 
-  <figcaption id="pipeline-inspector" class="inspector" aria-live="polite">
+  <ul class="legend" aria-label={t.hero.diagramTitle}>
+    <li><span class="key key--data" aria-hidden="true"></span>{M.dataLine}</li>
+    <li><span class="key key--ai" aria-hidden="true"></span>{M.aiLine}</li>
+    <li><span class="key key--branch" aria-hidden="true"></span>{M.branch}</li>
+  </ul>
+
+  <figcaption class="inspector">
     <span class="label inspector__key">{t.hero.diagramTitle}</span>
-    <span class="inspector__body">{t.hero.inspectorIdle}</span>
+    <div id="pipeline-panel" class="panel-info" aria-live="polite">
+      <p class="panel-info__line">{M.idle}</p>
+      <div class="panel-info__chips"></div>
+    </div>
   </figcaption>
 </figure>
 
@@ -169,137 +199,203 @@ const nodeLabel = (id: Layer) => {
     70%, 100% { box-shadow: 0 0 0 7px transparent; }
   }
 
+  /* ---- Map ---- */
   .pipeline__svg { width: 100%; height: auto; overflow: visible; }
-  .pipeline__svg--tall { display: none; max-width: 22rem; margin-inline: auto; }
-  @media (max-width: 48rem) {
+  .pipeline__svg--tall { display: none; max-width: 24rem; margin-inline: auto; }
+  @media (max-width: 35rem) {
     .pipeline__svg--wide { display: none; }
     .pipeline__svg--tall { display: block; }
   }
 
-  .edge { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
-  .arrowhead { fill: var(--border-strong); }
+  .g-line, .g-branch { transition: opacity var(--dur) var(--ease); }
+  .pipeline[data-line='data'] .g-ai,
+  .pipeline[data-line='ai'] .g-data { opacity: 0.4; }
+
+  .track { fill: none; stroke-width: 5; stroke-linecap: round; }
+  .track--data { stroke: var(--line-data); }
+  .track--ai { stroke: var(--line-ai); }
   .flow {
     fill: none;
-    stroke: var(--accent);
-    stroke-width: 3;
+    stroke: var(--surface);
+    stroke-width: 2;
     stroke-linecap: round;
-    stroke-dasharray: 0 18;
-    opacity: 0.85;
-    animation: flow 1.2s linear infinite;
+    stroke-dasharray: 2 22;
   }
-  @keyframes flow { to { stroke-dashoffset: -18; } }
-
-  .node { cursor: pointer; outline: none; transition: opacity var(--dur) var(--ease); }
-  .node__box {
-    fill: var(--surface-2);
-    stroke: var(--border-strong);
-    stroke-width: 1;
-    transition: stroke var(--dur-fast) var(--ease), fill var(--dur-fast) var(--ease);
+  @media (prefers-reduced-motion: no-preference) {
+    .flow { animation: travel 1.4s linear infinite; }
   }
-  .node__label { fill: var(--text); font: 600 14px var(--font-sans); letter-spacing: -0.01em; }
-  .node__sub { fill: var(--text-muted); font: 400 10.5px var(--font-mono); }
-  .node__dot { fill: var(--text-faint); transition: fill var(--dur-fast) var(--ease); }
-  .tier { stroke: var(--border); stroke-width: 1; }
-  .tier--0 { fill: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
-  .tier--1 { fill: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
-  .tier--2 { fill: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
-  .tier__label { fill: var(--text); font: 500 11px var(--font-mono); }
+  @keyframes travel { to { stroke-dashoffset: -24; } }
 
-  .node:hover .node__box,
-  .node:focus-visible .node__box,
-  .node.is-active .node__box { stroke: var(--accent); stroke-width: 1.5; fill: var(--accent-soft); }
-  .node:focus-visible .node__box { stroke-width: 2.5; }
-  .node.is-active .node__dot { fill: var(--accent); }
-  [data-active] .node:not(.is-active) { opacity: 0.45; }
+  .spur { fill: none; stroke: var(--line-branch); stroke-width: 2.5; stroke-dasharray: 5 5; stroke-linecap: round; }
 
-  .inspector {
+  .station { outline: none; cursor: pointer; --c: var(--line-data); }
+  .st--ai { --c: var(--line-ai); }
+  .st--branch { --c: var(--line-branch); }
+  .st--hub { --c: var(--text); }
+  .hit { fill: transparent; }
+  .ring { fill: none; stroke: var(--focus); stroke-width: 1.5; opacity: 0; }
+  .marker {
+    r: 7px;
+    fill: var(--surface);
+    stroke: var(--c);
+    stroke-width: 3;
+    transition: r 150ms var(--ease);
+  }
+  .st--branch .marker { r: 6px; stroke-width: 2; }
+  .station:hover .marker,
+  .station:focus-visible .marker,
+  .station.is-active .marker { r: 9px; }
+  .st--branch:hover .marker,
+  .st--branch:focus-visible .marker,
+  .st--branch.is-active .marker { r: 8px; }
+  .station:focus-visible .ring { opacity: 1; }
+
+  .lbl { fill: var(--text); font: 500 14px var(--font-sans); letter-spacing: -0.02em; }
+  .lbl--hub { font-weight: 600; }
+  .lbl--branch { fill: var(--text-muted); font-size: 14px; }
+
+  .capsule {
+    fill: var(--surface);
+    stroke: var(--text);
+    stroke-width: 2;
+    transition: stroke-width 150ms var(--ease);
+  }
+  .hubdot { transition: r 150ms var(--ease); }
+  .hubdot--data { fill: var(--line-data); }
+  .hubdot--ai { fill: var(--line-ai); }
+  .st--hub:hover .capsule,
+  .st--hub:focus-visible .capsule,
+  .st--hub.is-active .capsule { stroke-width: 3.5; }
+  .st--hub:hover .hubdot,
+  .st--hub:focus-visible .hubdot,
+  .st--hub.is-active .hubdot { r: 5.5px; }
+  .st--hub:focus-visible .capsule { stroke: var(--focus); }
+  .pipeline__svg--tall .lbl { font-size: 13px; }
+  .pipeline__svg--tall .lbl--hub { font-size: 13.5px; }
+
+  /* ---- Legend ---- */
+  .legend {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: var(--rule) solid var(--border);
-    min-height: 3.25rem;
+    gap: var(--space-2) var(--space-5);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-3) 0 0;
     font-size: var(--step--1);
     color: var(--text-muted);
   }
-  .inspector :global(a) { font-weight: 500; }
-  .inspector :global(.sep) { color: var(--text-faint); }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .key { display: inline-block; width: 1.5rem; height: 0; border-top: 4px solid; border-radius: 2px; }
+  .key--data { border-color: var(--line-data); }
+  .key--ai { border-color: var(--line-ai); }
+  .key--branch { border-top: 3px dashed var(--line-branch); }
 
-  @media (prefers-reduced-motion: reduce) {
-    .flow, .pulse { animation: none; }
+  /* ---- Info panel ---- */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--rule) solid var(--border);
+    font-size: var(--step--1);
+    color: var(--text-muted);
   }
+  .panel-info { min-height: 4.4rem; display: flex; flex-direction: column; gap: var(--space-2); }
+  .panel-info__line { margin: 0; }
+  .panel-info__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .panel-info :global(.panel-info__name) { color: var(--text); font-weight: 600; }
+  .panel-info :global(.panel-info__skills) { color: var(--text-muted); }
+  .panel-info :global(.chip) {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border: 0.5px solid var(--c, var(--border-strong));
+    border-radius: 999px;
+    font-size: var(--step--2);
+    line-height: 1.4;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .panel-info :global(a.chip:hover),
+  .panel-info :global(a.chip:focus-visible) { background: var(--surface-2); }
 </style>
 
 <script>
-  type Usage = Record<string, { title: string; href: string }[]>;
+  type Info = { name: string; skills: string; line: string; projects: { t: string; h?: string }[] };
+  const COLORS: Record<string, string> = {
+    data: 'var(--line-data)',
+    ai: 'var(--line-ai)',
+    hub: 'var(--text)',
+    branch: 'var(--line-branch)',
+  };
 
   document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((fig) => {
-    const usage: Usage = JSON.parse(fig.dataset.usage || '{}');
-    const key = fig.querySelector<HTMLElement>('.inspector__key')!;
-    const body = fig.querySelector<HTMLElement>('.inspector__body')!;
-    const idleKey = key.textContent ?? '';
-    const nodes = fig.querySelectorAll<SVGGElement>('.node');
-    let pinned: string | null = null;
+    const stations: Record<string, Info> = JSON.parse(fig.dataset.stations || '{}');
+    const idle = fig.dataset.idle ?? '';
+    const panel = fig.querySelector<HTMLElement>('.panel-info')!;
+    const line1 = panel.querySelector<HTMLElement>('.panel-info__line')!;
+    const chips = panel.querySelector<HTMLElement>('.panel-info__chips')!;
+    const nodes = fig.querySelectorAll<SVGGElement>('.station');
+    let timer: number | undefined;
 
-    const cards = () => document.querySelectorAll<HTMLElement>('[data-project-layers]');
-
-    function show(layer: string | null) {
-      nodes.forEach((n) => n.classList.toggle('is-active', n.dataset.layer === layer));
-      cards().forEach((c) => {
-        const match = !!layer && (c.dataset.projectLayers ?? '').split(' ').includes(layer);
-        c.classList.toggle('is-highlighted', match);
-      });
-      if (!layer) {
-        fig.querySelectorAll('svg').forEach((s) => s.removeAttribute('data-active'));
-        key.textContent = idleKey;
-        body.textContent = fig.dataset.idle ?? '';
+    function show(id: string | null) {
+      window.clearTimeout(timer);
+      nodes.forEach((n) => n.classList.toggle('is-active', n.dataset.id === id));
+      const s = id ? stations[id] : null;
+      if (!s) {
+        delete fig.dataset.line;
+        line1.textContent = idle;
+        chips.replaceChildren();
         return;
       }
-      fig.querySelectorAll('svg').forEach((s) => s.setAttribute('data-active', layer));
-      const node = fig.querySelector<SVGGElement>(`.node[data-layer="${layer}"] .node__label`);
-      key.textContent = `${node?.textContent ?? layer} · ${fig.dataset.usedIn}`;
-      body.replaceChildren();
-      const list = usage[layer] ?? [];
-      if (!list.length) {
-        body.textContent = fig.dataset.none ?? '';
-        return;
-      }
-      list.forEach((p, i) => {
-        if (i) {
-          const sep = document.createElement('span');
-          sep.className = 'sep';
-          sep.textContent = ' / ';
-          body.append(sep);
-        }
-        const a = document.createElement('a');
-        a.href = p.href;
-        a.textContent = p.title;
-        body.append(a);
-      });
+      if (s.line === 'data' || s.line === 'ai') fig.dataset.line = s.line;
+      else delete fig.dataset.line;
+
+      const name = document.createElement('span');
+      name.className = 'panel-info__name';
+      name.textContent = s.name;
+      const skills = document.createElement('span');
+      skills.className = 'panel-info__skills';
+      skills.textContent = ` — ${s.skills}`;
+      line1.replaceChildren(name, skills);
+
+      chips.replaceChildren(
+        ...s.projects.map((p) => {
+          const el = document.createElement(p.h ? 'a' : 'span');
+          el.className = 'chip';
+          el.style.setProperty('--c', COLORS[s.line] ?? COLORS.hub!);
+          el.textContent = p.t;
+          if (p.h) (el as HTMLAnchorElement).href = p.h;
+          return el;
+        }),
+      );
     }
 
+    // Leave a short grace period so the pointer can travel from a station to a project chip.
+    const hideSoon = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => show(null), 250);
+    };
+
     nodes.forEach((n) => {
-      const layer = n.dataset.layer!;
-      n.addEventListener('mouseenter', () => show(layer));
-      n.addEventListener('mouseleave', () => show(pinned));
-      n.addEventListener('focus', () => show(layer));
-      n.addEventListener('blur', () => show(pinned));
-      const toggle = () => {
-        pinned = pinned === layer ? null : layer;
-        show(pinned ?? layer);
-      };
-      n.addEventListener('click', toggle);
+      const id = n.dataset.id!;
+      n.addEventListener('mouseenter', () => show(id));
+      n.addEventListener('mouseleave', hideSoon);
+      n.addEventListener('focus', () => show(id));
+      n.addEventListener('blur', (e) => {
+        if (!panel.contains((e as FocusEvent).relatedTarget as Node | null)) hideSoon();
+      });
       n.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggle();
-        } else if (e.key === 'Escape') {
-          pinned = null;
-          show(null);
-        }
+          show(id);
+        } else if (e.key === 'Escape') show(null);
       });
+    });
+    panel.addEventListener('mouseenter', () => window.clearTimeout(timer));
+    panel.addEventListener('mouseleave', hideSoon);
+    panel.addEventListener('focusout', (e) => {
+      if (!panel.contains((e as FocusEvent).relatedTarget as Node | null)) hideSoon();
     });
   });
 </script>

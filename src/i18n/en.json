@@ -28,11 +28,8 @@
     "ctaProjects": "View projects",
     "ctaContact": "CV & contact",
     "ctaGithub": "GitHub",
-    "diagramTitle": "Reference pipeline",
-    "diagramDesc": "Data flows from sources through Kafka and Spark into a Bronze, Silver and Gold lake, then to models and dashboards. Select a layer to see which projects use it.",
-    "inspectorIdle": "Hover or focus a layer to see the projects that use it.",
-    "usedIn": "Used in",
-    "noProjects": "No featured project uses this layer yet.",
+    "diagramTitle": "Reference architecture",
+    "diagramDesc": "A metro map with two lines that meet at the Lakehouse: data engineering (sources, Kafka, Spark, dbt gold, dashboards) and AI engineering (documents, embeddings, retrieval, ML models, LLM agents, evals and API). A branch leads to computer vision. Select a station to see its skills and projects.",
     "badge": "Open to a PFE internship · 2027"
   },
   "layers": {
@@ -51,6 +48,73 @@
     "modelsSub": "ML · LLM",
     "dashboard": "Dashboard",
     "dashboardSub": "Streamlit · live"
+  },
+  "metro": {
+    "dataLine": "Data engineering",
+    "aiLine": "AI engineering",
+    "branch": "Branch",
+    "idle": "Hover or focus a station to see the skills and projects behind it.",
+    "stations": {
+      "sources": {
+        "name": "Sources",
+        "skills": "APIs, websockets, scrapers"
+      },
+      "kafka": {
+        "name": "Kafka",
+        "skills": "Event streaming"
+      },
+      "spark": {
+        "name": "Spark",
+        "skills": "Structured streaming, batch"
+      },
+      "dbt": {
+        "name": "dbt gold",
+        "skills": "Modeling, Airflow orchestration"
+      },
+      "dashboards": {
+        "name": "Dashboards",
+        "skills": "Streamlit, Power BI"
+      },
+      "documents": {
+        "name": "Documents",
+        "skills": "Parsing, chunking"
+      },
+      "embeddings": {
+        "name": "Embeddings",
+        "skills": "Embedding models"
+      },
+      "retrieval": {
+        "name": "Retrieval",
+        "skills": "RAG, hybrid search"
+      },
+      "ml": {
+        "name": "ML models",
+        "skills": "Regression, spatiotemporal features"
+      },
+      "agents": {
+        "name": "LLM agents",
+        "skills": "LangGraph multi-agent orchestration"
+      },
+      "evals": {
+        "name": "Evals · API",
+        "skills": "Evaluation, FastAPI serving"
+      },
+      "lakehouse": {
+        "name": "Lakehouse",
+        "skills": "Bronze/silver/gold, feature and vector store"
+      },
+      "vision": {
+        "name": "Computer vision",
+        "skills": "YOLO, OCR"
+      }
+    },
+    "projects": {
+      "dairy": "Collecte laitière model",
+      "housing": "Morocco housing prices",
+      "crops": "Moroccan crop showcase",
+      "fleet": "Danone fleet audit",
+      "tables": "Restaurant table monitoring"
+    }
   },
   "kpis": {
     "title": "At a glance",

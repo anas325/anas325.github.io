@@ -16,7 +16,8 @@ export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const site = getSite();
-const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(0, 3);
+const allProjects = await getProjects(lang);
+const featured = allProjects.filter((p) => p.data.featured).slice(0, 3);
 ---
 
 <Base lang={lang} title={t.meta.siteTitle} description={t.meta.siteDescription}>
@@ -41,7 +42,7 @@ const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(
     <div class="hero__viz">
       <HeroPipeline
         lang={lang}
-        projects={featured.map((p) => ({ title: p.data.title, href: p.href, layers: p.data.layers }))}
+        projects={allProjects.map((p) => ({ slug: p.slug, title: p.data.title, href: p.href }))}
       />
     </div>
   </section>
@@ -96,6 +97,10 @@ const featured = (await getProjects(lang)).filter((p) => p.data.featured).slice(
     gap: var(--space-12);
     align-items: center;
     padding-block: clamp(var(--space-10), 7vw, var(--space-16)) var(--space-10);
+  }
+  @media (min-width: 64.01rem) {
+    .hero { align-items: start; }
+    .hero__viz { margin-top: calc(var(--space-2) * -1); }
   }
   .hero-wrap { position: relative; isolation: isolate; }
   .hero-wrap::before {
