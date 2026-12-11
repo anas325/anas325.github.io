@@ -3,7 +3,8 @@ import type { APIContext } from 'astro';
 import { getPosts } from '@/lib/content';
 import { langPaths, useTranslations, type Lang } from '@/i18n/utils';
 
-export const getStaticPaths = langPaths;
+// Not published until there is at least one non-draft post.
+export const getStaticPaths = async () => ((await getPosts()).length ? langPaths() : []);
 
 export async function GET(context: APIContext) {
   const lang = context.params.lang as Lang;

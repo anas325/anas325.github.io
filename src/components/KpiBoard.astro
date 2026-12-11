@@ -4,7 +4,7 @@ import { useTranslations, type Lang } from '@/i18n/utils';
 
 const { lang } = Astro.props as { lang: Lang };
 const t = useTranslations(lang);
-const kpis = getKpis();
+const kpis = getKpis().filter((k) => k.value !== null);
 ---
 
 <section class="kpis" aria-labelledby="kpi-title">
@@ -17,11 +17,7 @@ const kpis = getKpis();
           {t.kpis[k.id]}
         </dt>
         <dd class="kpi__value mono">
-          {k.value === null ? (
-            <span class="todo" title="src/data/kpis.json">{t.kpis.todo}</span>
-          ) : (
-            <>{k.value}{k.suffix && <span class="kpi__suffix">{k.suffix}</span>}</>
-          )}
+          {k.value}{k.suffix && <span class="kpi__suffix">{k.suffix}</span>}
         </dd>
       </div>
     ))}
@@ -55,7 +51,6 @@ const kpis = getKpis();
     letter-spacing: -0.03em;
     line-height: 1;
   }
-  .kpi__value .todo { font-size: var(--step--1); letter-spacing: 0.02em; }
   .kpi__suffix { color: var(--text-faint); font-size: 0.6em; margin-left: 0.1em; }
 
   .kpis { container-type: inline-size; }

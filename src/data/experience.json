@@ -1,5 +1,5 @@
 {
-  "_comment": "Experience timeline, newest first. `bullets` are per language; null entries render as TODO placeholders. Dates are ISO (YYYY-MM); null means unknown (rendered as TODO).",
+  "_comment": "Experience timeline, newest first. `bullets` are per language; null entries are hidden. Dates are ISO (YYYY-MM); null means unknown.",
   "items": [
     {
       "id": "danone",

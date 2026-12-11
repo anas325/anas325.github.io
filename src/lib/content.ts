@@ -44,5 +44,5 @@ export const slugifyTag = (tag: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** "TODO…" strings coming from frontmatter are rendered as visible placeholders. */
+/** "TODO…" strings coming from frontmatter are never published. */
 export const isTodo = (s: string | null | undefined) => !s || /^TODO\b/.test(s.trim());

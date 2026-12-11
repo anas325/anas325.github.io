@@ -14,8 +14,7 @@
 - Computer Engineering student, AI & Data track, at EMSI Casablanca (2022–2027), graduating in 2027.
 - Looking for a PFE (end-of-studies) internship in 2027, and data engineering or ML/AI engineering roles in Morocco.
 - Based in Casablanca, Morocco.
-- TODO: availability start date for the PFE internship (e.g. February 2027).
-- TODO: open to relocation or remote work? (e.g. "Open to remote; relocation within Morocco").
+- Available for a 6-month end-of-studies internship (PFE) starting February 2027.
 
 ## Certifications
 - NVIDIA Deep Learning Institute: Applications of AI for Anomaly Detection.
@@ -32,7 +31,4 @@
 - A RAG (retrieval-augmented generation) system.
 
 ## Personal
-- TODO: pronouns (the assistant refers to Anas by name until this is set).
-- TODO: spoken languages and levels (e.g. Arabic native, French fluent, English professional).
-- TODO: interests outside work.
-- TODO: what kind of problems or teams Anas most wants to work on next.
+- Languages: Arabic (native), French (fluent), English (fluent).

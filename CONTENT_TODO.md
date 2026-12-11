@@ -1,39 +1,58 @@
 # Content TODO
 
-What is still open. Placeholders render as amber `TODO` markers; search the repo for `TODO`.
+Everything still open. This file is not part of the site, and unfinished content is hidden from
+visitors: the sections below appear on their own once filled in.
 
 ## Files to add
 
-- [ ] `public/cv-anas-wardi.pdf`: `cvUrl` already points here, so the CV link 404s until it exists
-- [ ] Screenshots: add images in `public/screenshots/` and set `screenshot` + `screenshotAlt`
-      in `src/content/projects/{en,fr}/{bvc,ais,cdc-refiner}.mdx`
-- [ ] `public/og.png` (edit `scripts/og.mjs`, run `npm run og`) and optionally `public/favicon.svg`
+- [ ] **CV**: add `public/cv-anas-wardi.pdf`, then set `cvUrl` in `src/data/site.json` to `/cv-anas-wardi.pdf`.
+- [ ] **Screenshots**: add `bvc.png`, `ais.png`, `cdc-refiner.png`, `portfolio-agent.png` (16:9) to
+      `public/screenshots/`, then set `screenshot` and `screenshotAlt` in
+      `src/content/projects/{en,fr}/<name>.mdx`.
 
-## Project Results metrics (last highlight in each project, EN + FR)
+## Project pages
 
-- [ ] **BVC**: J+1 direction classifier accuracy/F1 from MLflow; Sharpe, max drawdown and
-      cumulative return vs buy-and-hold from the backtest page
-- [ ] **AIS**: msgs/day (`position_history`, last 24 h), vessels tracked (`count(DISTINCT mmsi)`
-      on `vessel_latest`), live-view latency (~10–20 s with the 10 s trigger; check `stream_metrics`)
-- [ ] **CDC Refiner**: run `evals/run_benchmark.py` over the full annotated set (k≥3) and publish
-      the averaged precision/recall plus the set size. Don't publish the single-run numbers.
+- [ ] **BVC results** (EN + FR): Random Forest accuracy or F1, backtest return vs. buy-and-hold, Sharpe,
+      max drawdown, period covered. Add as the last highlight in `src/content/projects/{en,fr}/bvc.mdx`:
 
-## Portfolio assistant
+      - title: Results      # FR: Résultats
+        body: ...
 
-- [ ] Fill the `TODO` lines in `src/data/about.md` (availability date, languages, pronouns, interests).
-      Lines containing TODO are left out of the agent's knowledge until you replace them.
-- [ ] Deploy the Worker and set `AGENT_URL`: see `worker/README.md`. Until then the widget stays hidden.
-- [ ] After the first eval run, add the pass rate to the Portfolio Assistant page if you want a Results line.
+      Then update the `bvc-results` question in `evals/agent/golden.jsonl`, which expects "not published".
+- [ ] **AIS coverage**: the site says Tanger Med and Gibraltar, but the live dashboard's busiest ports are
+      Amsterdam, Rotterdam and Piraeus. Align the text or the feed area.
+- [ ] **Portfolio Assistant score**: the page says 28/29; the newer figure given was 27/30, but the eval has
+      29 questions. Confirm which is right.
+- [ ] **Demo links** (optional): bvc, cdc-refiner, portfolio-agent. **GitHub links** (optional): bvc, ais.
 
-## Optional
+## Assistant knowledge (`src/data/about.md`, under "Personal")
 
-- [ ] `## Notes` long-form section in each project, or delete it
-- [ ] First real write-up (replaces `hello-pipeline.mdx`, currently `draft: true`).
-      Idea: why the AIS pipeline separates the hot and cold paths
+- [ ] Interests outside work
+- [ ] Problems or teams wanted next
+
+## First write-up
+
+The write-ups page and RSS feed stay unpublished until there is a post. Create
+`src/content/blog/{en,fr}/ais-hot-cold-path.mdx`:
+
+- EN title: Hot path, cold path: streaming live ship traffic around the Strait of Gibraltar
+- EN description: How the AIS pipeline splits a single Kafka stream into a low-latency live view and an Airflow + dbt batch lake.
+- FR title: Chemin chaud, chemin froid : le trafic maritime en direct autour du détroit de Gibraltar
+- FR description: Comment le pipeline AIS sépare un flux Kafka en une vue temps réel et un lac de données batch avec Airflow et dbt.
+
+Outline:
+
+- [ ] The problem: why live and historical ship traffic need different pipelines
+- [ ] From AIS websocket to Kafka: aisstream.io feed, producer, one topic
+- [ ] Hot path: Spark Structured Streaming, PostgreSQL, Grafana, ~8 s latency
+- [ ] Cold path: Bronze, Airflow-scheduled batch Spark with weather and port APIs, Silver, dbt, Gold
+- [ ] Trade-offs: what the split costs and what it buys
+- [ ] Numbers: throughput, vessels tracked, latency
+- [ ] What's next: planned improvements
+
+## Checks
+
 - [ ] Re-read `hero.*`, `contact.lead`, `meta.siteDescription` in `src/i18n/{en,fr}.json`
-
-## After first deploy
-
-- [ ] Enable Pages: repo **Settings → Pages → Source: GitHub Actions**
-- [ ] Run Lighthouse on `/en/`, `/fr/`, and a project page
-- [ ] Submit `https://anas325.github.io/sitemap-index.xml` in Google Search Console (optional)
+- [ ] Run Lighthouse on `/en/`, `/fr/` and a project page
+- [ ] Optional: submit `https://anas325.github.io/sitemap-index.xml` in Google Search Console
+- [ ] Optional: GitHub stats refresh (`src/data/github.json`, not shown anywhere)

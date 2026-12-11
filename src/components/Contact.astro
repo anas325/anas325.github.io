@@ -11,22 +11,19 @@ const rows = [
   { key: t.contact.email, href: site.email ? `mailto:${site.email}` : null, text: site.email },
   { key: t.contact.linkedin, href: site.links.linkedin, text: display(site.links.linkedin) },
   { key: t.contact.github, href: site.links.github, text: display(site.links.github) },
-  { key: t.contact.cv, href: site.cvUrl, text: site.cvUrl ? 'PDF' : null },
+  // Hidden until cvUrl is set in site.json
+  ...(site.cvUrl ? [{ key: t.contact.cv, href: site.cvUrl as string, text: 'PDF' }] : []),
 ];
 ---
 
 <div class="contact">
   <p class="contact__lead">{t.contact.lead}</p>
   <dl class="contact__list panel">
-    {rows.map((r) => (
+    {rows.filter((r) => r.href).map((r) => (
       <div class="row">
         <dt class="label">{r.key}</dt>
         <dd class="mono">
-          {r.href ? (
-            <a href={r.href} rel={r.href.startsWith('http') ? 'me noopener' : undefined}>{r.text} <span aria-hidden="true">↗</span></a>
-          ) : (
-            <span class="todo">{t.contact.todo}</span>
-          )}
+          <a href={r.href} rel={r.href?.startsWith('http') ? 'me noopener' : undefined}>{r.text} <span aria-hidden="true">↗</span></a>
         </dd>
       </div>
     ))}

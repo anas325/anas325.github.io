@@ -21,7 +21,7 @@ highlights:
   - title: No RAG, on purpose
     body: The whole knowledge base is about 2,300 tokens, so it goes into the prompt in full. A vector store would add a moving part and a new way to miss facts without improving answers. Retrieval comes back if the corpus outgrows the context window.
   - title: One source of truth
-    body: knowledge.json is generated from the same files that render the site, and any line marked TODO is dropped. The agent can't drift from the pages, and updating the site updates the agent with no Worker redeploy.
+    body: knowledge.json is generated from the same files that render the site, and unfinished lines are dropped. The agent can't drift from the pages, and updating the site updates the agent with no Worker redeploy.
   - title: Two free providers behind one interface
     body: Workers AI answers first; Groq takes over if Workers AI errors, returns nothing or produces no token within 15 seconds. The switch only happens before the first token, so a visitor never sees a half answer followed by a second one.
   - title: Grounded and safe to render

@@ -26,13 +26,9 @@ highlights:
   - title: dbt pour la couche Gold
     body: Les modèles métier (trafic par zone, activité portuaire) sont écrits en SQL dans dbt, versionnés et testables, plutôt que noyés dans le code Spark.
   - title: Résultats
-    body: "TODO : ajouter des chiffres de volumétrie et de latence (ex. messages par jour, navires suivis, délai de bout en bout de la vue en direct)."
+    body: Ingère ~4 000 messages AIS/min sur ~17 000 navires suivis, avec une latence de bout en bout d’environ 8 s sur la vue temps réel.
 links:
   github: null
-  demo: null
+  demo: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
 screenshot: null
 ---
-
-## Notes
-
-<span class="todo">TODO : rédaction plus détaillée (facultative) — types de messages AIS utilisés, zone géographique, choix de fenêtrage, tests dbt, outil de visualisation.</span>

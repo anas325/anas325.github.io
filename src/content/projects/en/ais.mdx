@@ -25,13 +25,9 @@ highlights:
   - title: dbt for the Gold layer
     body: Business-facing models (traffic per zone, port activity) are SQL in dbt, versioned and testable, rather than logic buried inside Spark jobs.
   - title: Results
-    body: "TODO: add scale and latency figures (e.g. messages per day, vessels tracked, end-to-end delay of the live view)."
+    body: Ingests ~4,000 AIS messages/min across ~17,000 tracked vessels, with ~8 s end-to-end latency on the live view.
 links:
   github: null
-  demo: null
+  demo: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
 screenshot: null
 ---
-
-## Notes
-
-<span class="todo">TODO: optional deeper write-up — AIS message types used, bounding box, windowing choices, dbt tests, dashboard tooling.</span>

@@ -2,7 +2,6 @@
 import { render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import ArchDiagram from '@/components/ArchDiagram.astro';
-import ScreenshotPlaceholder from '@/components/ScreenshotPlaceholder.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
 import { localePath, useTranslations, type Lang } from '@/i18n/utils';
 
@@ -90,22 +89,24 @@ const next = all[(idx + 1) % all.length];
         <section aria-labelledby="highlights" class="block">
           <h2 id="highlights" class="label sub">{t.projects.highlights}</h2>
           <ol class="highlights">
-            {data.highlights.map((h, i) => (
+            {data.highlights.filter((h) => !isTodo(h.body)).map((h, i) => (
               <li>
                 <span class="hl__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{h.title}</h3>
-                  {isTodo(h.body) ? <p><span class="todo">{h.body}</span></p> : <p>{h.body}</p>}
+                  <p>{h.body}</p>
                 </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="screenshot" class="block">
-          <h2 id="screenshot" class="label sub">{t.projects.screenshot}</h2>
-          <ScreenshotPlaceholder label={t.projects.screenshotTodo} src={data.screenshot} alt={data.screenshotAlt} />
-        </section>
+        {data.screenshot && (
+          <section aria-labelledby="screenshot" class="block">
+            <h2 id="screenshot" class="label sub">{t.projects.screenshot}</h2>
+            <img class="shot" src={data.screenshot} alt={data.screenshotAlt ?? ''} loading="lazy" decoding="async" />
+          </section>
+        )}
 
         <div class="prose block">
           <Content />
@@ -138,6 +139,7 @@ const next = all[(idx + 1) % all.length];
   .block { margin-top: var(--space-12); }
   .summary { font-size: var(--step-1); line-height: 1.6; max-width: 65ch; }
 
+  .shot { width: 100%; border-radius: var(--radius-lg); border: var(--rule) solid var(--border); }
   .highlights { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
   .highlights li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-3); }
   .hl__n { color: var(--accent); font-size: var(--step--1); padding-top: 0.15rem; }

@@ -75,8 +75,6 @@
   --accent-strong: #5eead4;
   --accent-soft: rgb(45 212 191 / 0.12);
   --accent-contrast: #04201c; /* text on accent fill */
-  --todo: #f0b35b;          /* TODO markers, 10.5:1 on --bg */
-  --todo-soft: rgb(240 179 91 / 0.12);
   --focus: #5eead4;
   --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
   --grid-line: rgb(255 255 255 / 0.04);
@@ -99,8 +97,6 @@
   --accent-strong: #115e59;
   --accent-soft: rgb(15 118 110 / 0.09);
   --accent-contrast: #ffffff;
-  --todo: #9a5b00;          /*  5.1:1 on --bg */
-  --todo-soft: rgb(154 91 0 / 0.08);
   --focus: #0f766e;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -18px rgb(16 24 40 / 0.16);
   --grid-line: rgb(0 0 0 / 0.045);

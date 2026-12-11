@@ -20,7 +20,7 @@ export const getSite = (): Site => site as Site;
 export type KpiId = 'projects' | 'technologies' | 'certifications' | 'years';
 export interface Kpi {
   id: KpiId;
-  /** null = not filled in yet; rendered as TODO */
+  /** null = not filled in yet; the tile is hidden */
   value: number | string | null;
   suffix: string;
 }
@@ -35,7 +35,7 @@ export interface ExperienceItem {
   start: string | null;
   end: string | null;
   tags: string[];
-  /** null bullets render as TODO placeholders */
+  /** null bullets are hidden */
   bullets: (string | null)[];
 }
 

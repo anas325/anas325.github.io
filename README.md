@@ -11,7 +11,7 @@ diagram only, both inlined).
 - **Design:** plain CSS with design tokens (`src/styles/tokens.css`), dark by default with a light toggle.
   Inter + JetBrains Mono, plus Instrument Serif italic for one accent word per headline
 
-Every unknown is a visible `TODO`. See [CONTENT_TODO.md](CONTENT_TODO.md).
+Unfinished content is hidden from visitors and tracked in [CONTENT_TODO.md](CONTENT_TODO.md).
 
 ## Run locally
 
@@ -89,7 +89,7 @@ src/
    prints a warning if a label is likely to overflow its box.
 4. Optional: write long-form notes in the MDX body. It is rendered below the screenshot.
 
-A highlight `body` that starts with `TODO` is rendered as a visible placeholder.
+A highlight `body` that starts with `TODO` is hidden.
 
 ## Add a write-up
 
@@ -115,8 +115,8 @@ language's write-ups index.
 - UI strings: `src/i18n/en.json` and `src/i18n/fr.json` (keep the keys identical).
   Wrap one word in `*asterisks*` in a headline string (hero pitch, section titles) to render it
   in the serif italic accent, e.g. `"Featured *projects*"`. Use it once per headline at most.
-- KPIs: `src/data/kpis.json`. Set `value` (number or short string). `null` shows TODO.
-- Timeline: `src/data/experience.json`. A `null` bullet or location shows TODO.
+- KPIs: `src/data/kpis.json`. Set `value` (number or short string). `null` hides the tile.
+- Timeline: `src/data/experience.json`. A `null` bullet or location is hidden.
 - Email / CV: `src/data/site.json` (`email`, `cvUrl`; for the CV, put the PDF in `public/` and set `"/cv.pdf"`).
 
 ## Deploy (GitHub Pages)

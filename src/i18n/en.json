@@ -122,7 +122,6 @@
     "technologies": "Technologies",
     "certifications": "Certifications",
     "years": "Years building",
-    "todo": "TODO",
     "stackTitle": "Stack frequency",
     "stackCaption": "Technologies by number of featured projects using them",
     "stackUnit": "projects"
@@ -138,11 +137,9 @@
     "stack": "Stack",
     "highlights": "Key results & design decisions",
     "screenshot": "Screenshot",
-    "screenshotTodo": "TODO: add a screenshot of the running system",
     "links": "Links",
     "github": "Source on GitHub",
     "demo": "Live demo",
-    "linkTodo": "TODO",
     "back": "All projects",
     "layers": "Pipeline layers",
     "next": "Next project"
@@ -152,7 +149,6 @@
     "title": "Experience & *education*",
     "current": "Upcoming",
     "hybrid": "Hybrid",
-    "todoBullet": "TODO: describe an accomplishment (scope, tools, measurable result)",
     "work": "Work",
     "education": "Education"
   },
@@ -176,8 +172,7 @@
     "email": "Email",
     "github": "GitHub",
     "linkedin": "LinkedIn",
-    "cv": "CV (PDF)",
-    "todo": "TODO"
+    "cv": "CV (PDF)"
   },
   "footer": {
     "built": "Built with Astro. Static, no tracking.",

@@ -37,12 +37,10 @@ const range = (s: string | null, e: string | null) => {
         <h3 class="tl__role">{item.role}</h3>
         <p class="tl__org">
           <span>{item.org}</span>
-          <span class="tl__loc">{item.location ?? <span class="todo">TODO</span>}</span>
+          {item.location && <span class="tl__loc">{item.location}</span>}
         </p>
         <ul class="tl__bullets">
-          {item.bullets.map((b) => (
-            <li>{b ?? <span class="todo">{t.experience.todoBullet}</span>}</li>
-          ))}
+          {item.bullets.filter((b) => b !== null).map((b) => <li>{b}</li>)}
         </ul>
       </div>
     </li>

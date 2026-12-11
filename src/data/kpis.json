@@ -1,5 +1,5 @@
 {
-  "_comment": "Hero KPI tiles. Set `value` to a number or short string (e.g. 6 or \"10+\"). null renders a visible TODO marker.",
+  "_comment": "Hero KPI tiles. Set `value` to a number or short string (e.g. 6 or \"10+\"). null hides the tile.",
   "items": [
     { "id": "projects", "value": "8+", "suffix": "" },
     { "id": "technologies", "value": "25+", "suffix": "" },

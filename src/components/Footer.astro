@@ -1,10 +1,12 @@
 ---
 import { useTranslations, type Lang } from '@/i18n/utils';
 import { getSite } from '@/data';
+import { getPosts } from '@/lib/content';
 import { CF_ANALYTICS_TOKEN } from '@/lib/analytics';
 const { lang } = Astro.props as { lang: Lang };
 const t = useTranslations(lang);
 const site = getSite();
+const hasPosts = (await getPosts()).length > 0;
 const year = new Date().getFullYear();
 ---
 
@@ -15,7 +17,7 @@ const year = new Date().getFullYear();
     <ul class="links">
       <li><a href={site.links.github} rel="me">GitHub</a></li>
       <li><a href={site.links.linkedin} rel="me">LinkedIn</a></li>
-      <li><a href={`/${lang}/rss.xml`}>RSS</a></li>
+      {hasPosts && <li><a href={`/${lang}/rss.xml`}>RSS</a></li>}
       <li><a href={site.links.repo}>{t.footer.source}</a></li>
     </ul>
   </div>

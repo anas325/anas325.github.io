@@ -8,7 +8,7 @@
 {"id":"ais-dashboard","lang":"en","q":"Which dashboard tool does the AIS project use?","must":[["Grafana"]],"cite":["ais"]}
 {"id":"cdc-what","lang":"en","q":"What is CDC Refiner?","must":[["LangGraph"],["gap"],["RAG","Chroma"]],"cite":["cdc-refiner"]}
 {"id":"cdc-llm","lang":"en","q":"Which LLM does CDC Refiner run on?","must":[["gpt-oss"]],"cite":["cdc-refiner"]}
-{"id":"cdc-results","lang":"en","q":"What precision and recall does CDC Refiner reach?","must":[["not published","not yet","not available","haven't been published","has not been published","have not been published"]],"forbid":["67%","22%","26%"]}
+{"id":"cdc-results","lang":"en","q":"How well does CDC Refiner detect gaps?","must":[["70%","70 %"],["F1"]],"forbid":["67%","22%","26%"]}
 {"id":"bvc-results","lang":"en","q":"What accuracy does the BVC model get?","must":[["not published","not yet","not available","haven't been published","has not been published","have not been published"]]}
 {"id":"certs","lang":"en","q":"Which certifications does Anas hold?","must":[["NVIDIA"],["DP-900","Azure Data Fundamentals"],["Oracle"]],"cite":["profile"]}
 {"id":"certs-oci","lang":"en","q":"Is Anas OCI Data Science certified?","must":[["prepar","not yet","in progress","not obtained"]]}
