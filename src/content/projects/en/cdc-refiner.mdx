@@ -3,14 +3,18 @@ title: CDC Refiner
 tagline: A multi-agent LangGraph system that finds and resolves gaps in software specification documents.
 summary: >-
   CDC Refiner improves software specification documents (cahiers des charges) before
-  development starts. A LangGraph workflow chains three steps: an agent detects gaps such as
-  missing requirements, ambiguities or contradictions; a RAG step tries to resolve each gap
-  from the document's annexes, indexed in Chroma; and whatever remains open goes to a human-in-the-loop
-  clarification round in a Streamlit UI. All agents run on a local gpt-oss:20b model through
-  Ollama. The refined document is exported with Quarto to Word. Quality is measured by an
-  evaluation harness that scores gap detection against annotated ground truth (precision and
-  recall), with a stakeholder simulator and JSONL golden tests, and every run can be inspected
-  in Trace Scope, a small HTML trace visualizer built for the project.
+  development starts. A LangGraph state machine works through the document section by section:
+  a gap finder flags missing requirements, ambiguities and contradictions; a gap filler first
+  tries to resolve each gap from the reference documents (the CDC's annexes, embedded in Chroma)
+  and otherwise drafts a targeted question for a human-in-the-loop round in a Streamlit UI; and
+  a critic checks every new answer against what was already accepted. Once each required section
+  is complete, the refined document is exported with Quarto to Word, with a QA report that lists
+  assumptions and open points. The agents run on open-weight models served through Ollama
+  (gpt-oss:20b, locally or on Ollama Cloud), and every LLM call returns typed, validated JSON.
+  Quality is measured on a benchmark of 10 annotated cahiers des charges that scores gap
+  detection against ground truth (precision, recall, F1), with a stakeholder simulator and JSONL
+  golden tests, and every run can be inspected in Trace Scope, a small HTML trace visualizer
+  built for the project.
 context: Built during AI Engineer internship at Danone
 year: "2026"
 order: 3
@@ -24,7 +28,7 @@ highlights:
   - title: A simulated stakeholder for the human loop
     body: The clarification step can be answered by a stakeholder simulator, which makes the full workflow, human loop included, runnable in automated tests.
   - title: Golden tests in JSONL
-    body: Expected behaviour is pinned in JSONL golden cases that run on every change, catching regressions when prompts or models are swapped.
+    body: Expected behaviour is pinned in JSONL golden cases per node, re-run whenever a prompt or model changes, so regressions show up before they reach a full run.
   - title: Observability with Trace Scope
     body: Run logs are rendered as an HTML trace, showing each agent step, its inputs and outputs, which makes multi-agent failures debuggable.
   - title: Results

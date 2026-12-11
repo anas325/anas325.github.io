@@ -29,7 +29,7 @@
     "ctaContact": "CV & contact",
     "ctaGithub": "GitHub",
     "diagramTitle": "Architecture de référence",
-    "diagramDesc": "Une carte de métro à deux lignes qui se rejoignent au Lakehouse : ingénierie des données (sources, Kafka, Spark, dbt gold, dashboards) et ingénierie IA (documents, embeddings, retrieval, modèles ML, agents LLM, évals et API). Une branche mène à la vision par ordinateur. Sélectionnez une station pour voir ses compétences et ses projets.",
+    "diagramDesc": "Une carte de métro à deux lignes qui se rejoignent au Lakehouse : ingénierie des données (sources, Kafka, Spark, dbt gold, dashboards) et ingénierie IA (documents, embeddings, retrieval, modèles ML, agents LLM et évals). Une branche mène à la vision par ordinateur. Sélectionnez une station pour voir ses compétences et ses projets.",
     "badge": "Disponible pour un stage PFE · 2027"
   },
   "layers": {
@@ -73,7 +73,7 @@
       },
       "dashboards": {
         "name": "Dashboards",
-        "skills": "Streamlit, Power BI"
+        "skills": "Grafana, Streamlit, Power BI"
       },
       "documents": {
         "name": "Documents",
@@ -85,19 +85,19 @@
       },
       "retrieval": {
         "name": "Retrieval",
-        "skills": "RAG, recherche hybride"
+        "skills": "RAG, recherche vectorielle (Chroma)"
       },
       "ml": {
         "name": "Modèles ML",
-        "skills": "Régression, features spatio-temporelles"
+        "skills": "Classification, régression, backtesting"
       },
       "agents": {
         "name": "Agents LLM",
         "skills": "Orchestration multi-agents LangGraph"
       },
       "evals": {
-        "name": "Évals · API",
-        "skills": "Évaluation, serving FastAPI"
+        "name": "Évals",
+        "skills": "Benchmarks, tests golden, traçage"
       },
       "lakehouse": {
         "name": "Lakehouse",
@@ -113,7 +113,8 @@
       "housing": "Prix de l’immobilier au Maroc",
       "crops": "Vitrine des cultures marocaines",
       "fleet": "Audit de flotte Danone",
-      "tables": "Suivi des tables de restaurant"
+      "tables": "Suivi des tables de restaurant (prototype)",
+      "cars": "Prédiction du prix des voitures"
     }
   },
   "kpis": {

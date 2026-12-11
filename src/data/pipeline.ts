@@ -29,15 +29,15 @@ const aX = 264; // AI column, narrow layout
 export const STATIONS: Station[] = [
   // Data engineering (reading order: left to right)
   { id: 'sources', line: 'data', x: 60, y: 80, labelPos: 'above', tall: { x: dX, y: 40, labelPos: 'left' }, projects: ['ais', 'bvc'] },
-  { id: 'kafka', line: 'data', x: 145, y: 80, labelPos: 'above', tall: { x: dX, y: 96, labelPos: 'left' }, projects: ['ais'] },
+  { id: 'kafka', line: 'data', x: 145, y: 80, labelPos: 'above', tall: { x: dX, y: 96, labelPos: 'left' }, projects: ['ais', 'bvc'] },
   { id: 'spark', line: 'data', x: 230, y: 80, labelPos: 'above', tall: { x: dX, y: 152, labelPos: 'left' }, projects: ['ais', 'bvc'] },
   { id: 'dbt', line: 'data', x: 470, y: 80, labelPos: 'above', tall: { x: dX, y: 290, labelPos: 'left' }, projects: ['ais'] },
-  { id: 'dashboards', line: 'data', x: 610, y: 80, labelPos: 'above', tall: { x: dX, y: 346, labelPos: 'left' }, projects: ['bvc', 'dairy'] },
+  { id: 'dashboards', line: 'data', x: 610, y: 80, labelPos: 'above', tall: { x: dX, y: 346, labelPos: 'left' }, projects: ['ais', 'bvc', 'dairy'] },
   // AI engineering
   { id: 'documents', line: 'ai', x: 60, y: 200, labelPos: 'below', tall: { x: aX, y: 40, labelPos: 'right' }, projects: ['cdc-refiner'] },
-  { id: 'embeddings', line: 'ai', x: 145, y: 200, labelPos: 'below', tall: { x: aX, y: 96, labelPos: 'right' }, projects: ['cdc-refiner', 'bvc'] },
-  { id: 'retrieval', line: 'ai', x: 230, y: 200, labelPos: 'below', tall: { x: aX, y: 152, labelPos: 'right' }, projects: ['cdc-refiner', 'bvc'] },
-  { id: 'ml', line: 'ai', x: 430, y: 200, labelPos: 'below', tall: { x: aX, y: 290, labelPos: 'right' }, projects: ['housing', 'crops'] },
+  { id: 'embeddings', line: 'ai', x: 145, y: 200, labelPos: 'below', tall: { x: aX, y: 96, labelPos: 'right' }, projects: ['cdc-refiner'] },
+  { id: 'retrieval', line: 'ai', x: 230, y: 200, labelPos: 'below', tall: { x: aX, y: 152, labelPos: 'right' }, projects: ['cdc-refiner'] },
+  { id: 'ml', line: 'ai', x: 430, y: 200, labelPos: 'below', tall: { x: aX, y: 290, labelPos: 'right' }, projects: ['bvc', 'cars'] },
   { id: 'agents', line: 'ai', x: 520, y: 200, labelPos: 'below', tall: { x: aX, y: 346, labelPos: 'right' }, projects: ['cdc-refiner'] },
   { id: 'evals', line: 'ai', x: 610, y: 200, labelPos: 'below', tall: { x: aX, y: 402, labelPos: 'right' }, projects: ['cdc-refiner'] },
   // Interchange + branch

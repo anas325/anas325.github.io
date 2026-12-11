@@ -5,16 +5,17 @@ summary: >-
   A small question-answering agent about Anas, built to run for free and to be checked rather
   than trusted. At build time the site turns its own content (project pages, experience,
   KPIs and an about file) into knowledge.json. A Cloudflare Worker loads that file, checks the
-  request (origin allow-list, per-IP rate limit, size caps), and streams an answer from Llama 3.3
-  70B on Workers AI, falling back to Groq when Workers AI fails, times out or runs out of free
-  quota. Every fact is cited with a source id that the browser turns into a link; the agent declines
-  off-topic questions, and an output guard blocks any answer that would leak its prompt. A golden-question eval runs in CI
-  after every deploy.
+  request (origin allow-list, per-IP rate limit, size caps), and streams an answer from Qwen 3.8
+  27B (reasoning off) on Workers AI, falling back to the same model on Groq when Workers AI
+  fails, times out or runs out of free quota. Every fact is cited with a source id that the browser turns into a link; the agent declines
+  off-topic questions, and an output guard blocks any answer that would leak its prompt. A
+  golden-question eval runs in CI after every Worker deploy, after site deploys that change the
+  content, and once a week.
 context: This site
 year: "2026"
 order: 4
 featured: false
-stack: [TypeScript, Cloudflare Workers, Workers AI, Llama 3.3 70B, Groq, Astro, GitHub Actions]
+stack: [TypeScript, Cloudflare Workers, Workers AI, Qwen 3.8 27B, Groq, Astro, GitHub Actions]
 layers: [models]
 architecture: agent
 highlights:
@@ -27,7 +28,7 @@ highlights:
   - title: Grounded and safe to render
     body: The model must cite every fact as a source id. The browser escapes everything first and only turns ids that exist into links, so the model can't inject markup or invent URLs. Logs keep timings and the provider used, never the questions.
   - title: Graded, not eyeballed
-    body: 29 golden questions in English and French check facts, citations, reply language, refusals and prompt injection, plus 16 unit tests for fallback, timeouts, rate limiting, CORS and leak blocking. The first live run scored 24/29 and caught the model printing its own prompt; an output guard and prompt fixes took it to 28/29 (December 2026). It re-runs after every site deploy.
+    body: 29 golden questions in English and French check facts, citations, reply language, refusals and prompt injection, plus 24 unit tests for fallback, timeouts, rate limiting, CORS and leak blocking. On the first model, Llama 3.3 70B, the first live run scored 24/29 and caught the model printing its own prompt; an output guard and prompt fixes took it to 28/29 (December 2026). The agent has since moved to Qwen 3.8 27B, and the eval re-runs after Worker deploys, after content changes and weekly.
 links:
   github: https://github.com/anas325/anas325.github.io/tree/main/worker
   demo: null

@@ -3,15 +3,19 @@ title: CDC Refiner
 tagline: Un système multi-agents LangGraph qui détecte et comble les lacunes des cahiers des charges.
 summary: >-
   CDC Refiner améliore les cahiers des charges logiciels avant le début du développement.
-  Un workflow LangGraph enchaîne trois étapes : un agent repère les lacunes (exigences
-  manquantes, ambiguïtés, contradictions) ; une étape RAG tente de résoudre chacune d’elles
-  à partir des annexes du cahier des charges, indexées dans Chroma ; ce qui reste ouvert part en clarification
-  auprès d’un humain, dans une interface Streamlit. Tous les agents tournent sur un modèle
-  local gpt-oss:20b via Ollama, et le document affiné est exporté en Word avec Quarto.
-  La qualité est mesurée par un banc d’évaluation qui compare la détection des lacunes à une
-  vérité terrain annotée (précision et rappel), avec un simulateur de parties prenantes et des
-  tests golden en JSONL ; chaque exécution peut être inspectée dans Trace Scope, un
-  visualiseur de traces HTML développé pour le projet.
+  Une machine à états LangGraph traite le document section par section : un agent repère les
+  lacunes (exigences manquantes, ambiguïtés, contradictions) ; un deuxième tente d’abord de
+  résoudre chacune d’elles à partir des documents de référence (les annexes du cahier des
+  charges, indexées dans Chroma) et, à défaut, rédige une question ciblée pour une clarification
+  humaine dans une interface Streamlit ; un critique vérifie chaque nouvelle réponse face à ce
+  qui a déjà été validé. Quand toutes les sections obligatoires sont complètes, le document
+  affiné est exporté en Word avec Quarto, accompagné d’un rapport qualité qui liste les
+  hypothèses et les points ouverts. Les agents tournent sur des modèles open-weight servis par
+  Ollama (gpt-oss:20b, en local ou sur Ollama Cloud), et chaque appel au LLM renvoie un JSON
+  typé et validé. La qualité est mesurée sur un jeu de 10 cahiers des charges annotés, qui
+  compare la détection des lacunes à la vérité terrain (précision, rappel, F1), avec un
+  simulateur de parties prenantes et des tests golden en JSONL ; chaque exécution peut être
+  inspectée dans Trace Scope, un visualiseur de traces HTML développé pour le projet.
 context: Réalisé pendant le stage AI Engineer chez Danone
 year: "2026"
 order: 3
@@ -25,7 +29,7 @@ highlights:
   - title: Un client simulé pour la boucle humaine
     body: L’étape de clarification peut être prise en charge par un simulateur de parties prenantes, ce qui rend le workflow complet, boucle humaine comprise, exécutable en tests automatisés.
   - title: Des tests golden en JSONL
-    body: Le comportement attendu est figé dans des cas golden en JSONL, rejoués à chaque modification pour détecter les régressions lors d’un changement de prompt ou de modèle.
+    body: Le comportement attendu est figé dans des cas golden en JSONL par nœud, rejoués à chaque changement de prompt ou de modèle, pour détecter les régressions avant une exécution complète.
   - title: Observabilité avec Trace Scope
     body: Les journaux d’exécution sont rendus sous forme de trace HTML, étape par étape, avec les entrées et sorties de chaque agent, ce qui rend les erreurs multi-agents débogables.
   - title: Résultats

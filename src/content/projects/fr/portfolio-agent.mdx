@@ -6,16 +6,19 @@ summary: >-
   vérifié plutôt que cru sur parole. Au build, le site transforme son propre contenu (pages
   projets, expériences, indicateurs et un fichier « about ») en knowledge.json. Un Worker
   Cloudflare charge ce fichier, contrôle la requête (liste d’origines autorisées, limite par IP,
-  tailles maximales) et diffuse en streaming une réponse de Llama 3.3 70B sur Workers AI, avec
-  bascule vers Groq quand Workers AI échoue, dépasse le délai ou épuise son quota gratuit.
+  tailles maximales) et diffuse en streaming une réponse de Qwen 3.8 27B (raisonnement
+  désactivé) sur Workers AI, avec bascule vers le même modèle sur Groq quand Workers AI échoue,
+  dépasse le délai ou épuise son quota gratuit.
   Chaque fait est cité par un identifiant de source que le navigateur transforme en lien, et
-  l’agent refuse les questions hors sujet et les tentatives d’injection de prompt. Une
-  évaluation sur questions de référence tourne en CI après chaque déploiement.
+  l’agent refuse les questions hors sujet et les tentatives d’injection de prompt ; un
+  garde-fou en sortie bloque toute réponse qui divulguerait son prompt. Une évaluation sur
+  questions de référence tourne en CI après chaque déploiement du Worker, après les
+  déploiements du site qui modifient le contenu, et chaque semaine.
 context: Ce site
 year: "2026"
 order: 4
 featured: false
-stack: [TypeScript, Cloudflare Workers, Workers AI, Llama 3.3 70B, Groq, Astro, GitHub Actions]
+stack: [TypeScript, Cloudflare Workers, Workers AI, Qwen 3.8 27B, Groq, Astro, GitHub Actions]
 layers: [models]
 architecture: agent
 highlights:
@@ -28,7 +31,7 @@ highlights:
   - title: Des réponses sourcées et sûres à afficher
     body: Le modèle doit citer chaque fait par un identifiant de source. Le navigateur échappe tout d’abord et ne transforme en liens que les identifiants existants ; le modèle ne peut donc ni injecter de balises ni inventer d’URL. Les logs gardent les temps de réponse et le fournisseur utilisé, jamais les questions.
   - title: Évalué, pas jugé à l’œil
-    body: 29 questions de référence en anglais et en français vérifient les faits, les citations, la langue de réponse, les refus et l’injection de prompt, avec 16 tests unitaires sur la bascule, les délais, la limite de débit, le CORS et le blocage des fuites. Le premier passage en production a obtenu 24/29 et révélé que le modèle recopiait son propre prompt ; un garde-fou en sortie et des corrections du prompt l’ont porté à 28/29 (décembre 2026). L’évaluation est relancée après chaque déploiement du site.
+    body: 29 questions de référence en anglais et en français vérifient les faits, les citations, la langue de réponse, les refus et l’injection de prompt, avec 24 tests unitaires sur la bascule, les délais, la limite de débit, le CORS et le blocage des fuites. Avec le premier modèle, Llama 3.3 70B, le premier passage en production a obtenu 24/29 et révélé que le modèle recopiait son propre prompt ; un garde-fou en sortie et des corrections du prompt l’ont porté à 28/29 (décembre 2026). L’agent tourne depuis sur Qwen 3.8 27B, et l’évaluation est relancée après chaque déploiement du Worker, après les changements de contenu et chaque semaine.
 links:
   github: https://github.com/anas325/anas325.github.io/tree/main/worker
   demo: null

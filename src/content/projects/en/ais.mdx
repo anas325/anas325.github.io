@@ -1,29 +1,35 @@
 ---
 title: AIS Maritime Traffic Platform
-tagline: Live and historical ship traffic around Tanger Med and the Strait of Gibraltar.
+tagline: Live and historical ship traffic from a global AIS feed, on a streaming path and a batch lakehouse.
 summary: >-
-  The AIS Maritime Traffic Platform tracks vessels around Tanger Med and the Strait of
-  Gibraltar from their AIS broadcasts. A producer reads the aisstream.io websocket feed and
-  publishes messages to Kafka, which serves two paths. On the hot path, Spark Structured
-  Streaming parses positions, geofences them against nearby ports and writes PostgreSQL serving
-  tables that a Grafana dashboard reads live. On the cold path, a consumer lands raw messages in
-  a Bronze layer on MinIO and Delta Lake; Spark batch jobs build Silver, and dbt builds the Gold
-  models (vessel and port dimensions, position and daily port-traffic facts). Weather and port
-  data come from an Airflow-scheduled job that feeds the same Bronze and Silver layers.
+  The AIS Maritime Traffic Platform tracks vessels from their AIS broadcasts. A producer reads
+  the aisstream.io websocket feed (the whole world by default, narrowed with a bounding box) and
+  publishes the raw messages to Kafka, which serves two paths. On the hot path, Spark Structured
+  Streaming validates positions with the same rules as the Silver layer, tags each vessel with
+  the nearest port within 5 km and upserts PostgreSQL serving tables that a Grafana dashboard
+  reads live. On the cold path, a consumer lands raw messages in a Bronze Delta table on MinIO
+  and routes malformed ones to a dead-letter topic; an hourly Spark job builds Silver, and dbt
+  on DuckDB builds the Gold marts as Parquet (vessel and port dimensions, plus position, port-call,
+  daily port-traffic and daily vessel-activity facts), copied to PostgreSQL for BI. Port reference
+  data (World Port Index, UN/LOCODE) and Open-Meteo marine weather are loaded into Bronze by
+  Airflow, which runs three DAGs in all; Prometheus and Grafana watch Kafka lag and the serving
+  database.
 context: Personal project
 year: "2026"
 order: 2
 featured: true
-stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, MinIO + Delta Lake, PostgreSQL, Grafana]
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, DuckDB, MinIO + Delta Lake, PostgreSQL, Grafana, Prometheus]
 layers: [sources, kafka, spark, lake, dashboard]
 architecture: ais
 highlights:
   - title: One topic, two paths
     body: Kafka is the single entry point; the streaming and batch paths consume the same topic independently, so the live view never waits on batch jobs and batch can be re-run from Bronze.
   - title: Enrichment happens in batch, not in the stream
-    body: Weather and port API calls are slow and rate-limited, so an Airflow-scheduled Python job lands them in Bronze and Silver; the streaming query only joins the Silver ports table for its 5 km geofence.
-  - title: dbt for the Gold layer
-    body: Business-facing models (traffic per zone, port activity) are SQL in dbt, versioned and testable, rather than logic buried inside Spark jobs.
+    body: Weather and port APIs are slow and rate-limited, so Airflow loads them into Bronze on their own schedules (ports weekly, weather every 6 hours) and the Spark job types them into Silver; the streaming query only joins the Silver ports table for its 5 km geofence.
+  - title: Same validation on both paths
+    body: The streaming job reuses the Silver cleaning functions, so the live dashboard and the lake never disagree on what a valid position is. Bad rows are quarantined with a reason, never silently dropped.
+  - title: dbt on DuckDB for the Gold layer
+    body: Business-facing marts (port calls, daily port traffic, vessel activity) are SQL in dbt-duckdb, reading Silver Delta straight from MinIO, versioned and covered by dbt tests, rather than logic buried inside Spark jobs.
   - title: Results
     body: Ingests ~4,000 AIS messages/min across ~17,000 tracked vessels, with ~8 s end-to-end latency on the live view.
 links:

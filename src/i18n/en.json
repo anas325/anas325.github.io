@@ -29,7 +29,7 @@
     "ctaContact": "CV & contact",
     "ctaGithub": "GitHub",
     "diagramTitle": "Reference architecture",
-    "diagramDesc": "A metro map with two lines that meet at the Lakehouse: data engineering (sources, Kafka, Spark, dbt gold, dashboards) and AI engineering (documents, embeddings, retrieval, ML models, LLM agents, evals and API). A branch leads to computer vision. Select a station to see its skills and projects.",
+    "diagramDesc": "A metro map with two lines that meet at the Lakehouse: data engineering (sources, Kafka, Spark, dbt gold, dashboards) and AI engineering (documents, embeddings, retrieval, ML models, LLM agents and evals). A branch leads to computer vision. Select a station to see its skills and projects.",
     "badge": "Open to a PFE internship · 2027"
   },
   "layers": {
@@ -73,7 +73,7 @@
       },
       "dashboards": {
         "name": "Dashboards",
-        "skills": "Streamlit, Power BI"
+        "skills": "Grafana, Streamlit, Power BI"
       },
       "documents": {
         "name": "Documents",
@@ -85,19 +85,19 @@
       },
       "retrieval": {
         "name": "Retrieval",
-        "skills": "RAG, hybrid search"
+        "skills": "RAG, vector search (Chroma)"
       },
       "ml": {
         "name": "ML models",
-        "skills": "Regression, spatiotemporal features"
+        "skills": "Classification, regression, backtesting"
       },
       "agents": {
         "name": "LLM agents",
         "skills": "LangGraph multi-agent orchestration"
       },
       "evals": {
-        "name": "Evals · API",
-        "skills": "Evaluation, FastAPI serving"
+        "name": "Evals",
+        "skills": "Benchmarks, golden tests, tracing"
       },
       "lakehouse": {
         "name": "Lakehouse",
@@ -113,7 +113,8 @@
       "housing": "Morocco housing prices",
       "crops": "Moroccan crop showcase",
       "fleet": "Danone fleet audit",
-      "tables": "Restaurant table monitoring"
+      "tables": "Restaurant table monitoring (prototype)",
+      "cars": "Car price prediction"
     }
   },
   "kpis": {

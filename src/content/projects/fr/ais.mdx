@@ -1,30 +1,36 @@
 ---
 title: Plateforme de trafic maritime AIS
-tagline: Le trafic des navires autour de Tanger Med et du détroit de Gibraltar, en direct et en historique.
+tagline: Le trafic maritime mondial en direct et en historique, entre un chemin streaming et un lakehouse batch.
 summary: >-
-  La plateforme suit les navires autour de Tanger Med et du détroit de Gibraltar à partir de
-  leurs messages AIS. Un producteur lit le flux websocket d’aisstream.io et publie les messages
-  dans Kafka, qui alimente deux chemins. Sur le chemin chaud, Spark Structured Streaming décode
-  les positions, les géolocalise par rapport aux ports proches et écrit des tables de service
+  La plateforme suit les navires à partir de leurs messages AIS. Un producteur lit le flux
+  websocket d’aisstream.io (le monde entier par défaut, restreint par une zone géographique) et
+  publie les messages bruts dans Kafka, qui alimente deux chemins. Sur le chemin chaud, Spark
+  Structured Streaming valide les positions avec les mêmes règles que la couche Silver, associe
+  chaque navire au port le plus proche dans un rayon de 5 km et met à jour des tables de service
   PostgreSQL qu’un tableau de bord Grafana lit en direct. Sur le chemin froid, un consommateur
-  dépose les messages bruts dans une couche Bronze sur MinIO et Delta Lake ; des jobs Spark batch
-  construisent la couche Silver, puis dbt les modèles Gold (dimensions navires et ports, faits de
-  positions et de trafic portuaire quotidien). Les données météo et portuaires proviennent d’un
-  job planifié par Airflow qui alimente les mêmes couches Bronze et Silver.
+  dépose les messages bruts dans une table Delta Bronze sur MinIO et envoie les messages
+  malformés vers un topic de rejet ; un job Spark horaire construit la couche Silver, puis dbt sur
+  DuckDB produit les tables Gold en Parquet (dimensions navires et ports, faits de positions,
+  d’escales, de trafic portuaire quotidien et d’activité quotidienne des navires), copiées dans
+  PostgreSQL pour la BI. Les référentiels portuaires (World Port Index, UN/LOCODE) et la météo
+  marine d’Open-Meteo sont chargés en Bronze par Airflow, qui orchestre trois DAG ; Prometheus et
+  Grafana surveillent le retard des consommateurs Kafka et la base de service.
 context: Projet personnel
 year: "2026"
 order: 2
 featured: true
-stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, MinIO + Delta Lake, PostgreSQL, Grafana]
+stack: [Python, WebSocket, Kafka, Spark Structured Streaming, PySpark, Airflow, dbt, DuckDB, MinIO + Delta Lake, PostgreSQL, Grafana, Prometheus]
 layers: [sources, kafka, spark, lake, dashboard]
 architecture: ais
 highlights:
   - title: Un topic, deux chemins
     body: Kafka est le point d’entrée unique ; les chemins streaming et batch consomment le même topic indépendamment, si bien que la vue en direct n’attend jamais le batch, et que le batch peut être rejoué depuis Bronze.
   - title: L’enrichissement se fait en batch, pas dans le flux
-    body: Les appels aux API météo et portuaires sont lents et limités en débit ; un job Python planifié par Airflow les dépose donc en Bronze puis en Silver, et la requête de streaming se contente de joindre la table Silver des ports pour son géorepérage de 5 km.
-  - title: dbt pour la couche Gold
-    body: Les modèles métier (trafic par zone, activité portuaire) sont écrits en SQL dans dbt, versionnés et testables, plutôt que noyés dans le code Spark.
+    body: Les API météo et portuaires sont lentes et limitées en débit ; Airflow les charge donc en Bronze à leur propre rythme (ports chaque semaine, météo toutes les 6 heures) et le job Spark les type en Silver, tandis que la requête de streaming se contente de joindre la table Silver des ports pour son géorepérage de 5 km.
+  - title: La même validation sur les deux chemins
+    body: Le job de streaming réutilise les fonctions de nettoyage de la couche Silver ; la vue en direct et le lac ne divergent donc jamais sur ce qu’est une position valide. Les lignes invalides sont mises en quarantaine avec leur motif, jamais supprimées en silence.
+  - title: dbt sur DuckDB pour la couche Gold
+    body: Les tables métier (escales, trafic portuaire quotidien, activité des navires) sont écrites en SQL avec dbt-duckdb, qui lit la couche Silver Delta directement sur MinIO ; elles sont versionnées et couvertes par des tests dbt, plutôt que noyées dans le code Spark.
   - title: Résultats
     body: Ingère ~4 000 messages AIS/min sur ~17 000 navires suivis, avec une latence de bout en bout d’environ 8 s sur la vue temps réel.
 links:
