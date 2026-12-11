@@ -143,7 +143,14 @@
     "demo": "Démo en ligne",
     "back": "Tous les projets",
     "layers": "Couches du pipeline",
-    "next": "Projet suivant"
+    "next": "Projet suivant",
+    "liveLabel": "En direct",
+    "liveTitle": "Tableau de bord en direct",
+    "liveDesc": "Grafana lit les tables de service du chemin temps réel, rafraîchi toutes les 30 s. C’est le système en marche, pas un enregistrement.",
+    "liveLoad": "Charger le tableau de bord",
+    "liveOpen": "Ouvrir en plein écran",
+    "liveFrameTitle": "Tableau de bord Grafana en direct du trafic maritime AIS",
+    "liveBadge": "Live"
   },
   "experience": {
     "label": "02",

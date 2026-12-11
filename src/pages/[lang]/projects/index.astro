@@ -29,6 +29,7 @@ const projects = await getProjects(lang);
           year={p.data.year}
           stack={p.data.stack}
           layers={p.data.layers}
+          live={p.data.live ? (p.data.live.stat ?? true) : undefined}
           headingLevel="h2"
         />
       ))}

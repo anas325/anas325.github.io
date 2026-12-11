@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import ArchDiagram from '@/components/ArchDiagram.astro';
+import LiveDashboard from '@/components/LiveDashboard.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
 import { localePath, useTranslations, type Lang } from '@/i18n/utils';
 
@@ -46,6 +47,12 @@ const next = all[(idx + 1) % all.length];
         </ul>
       )}
     </header>
+
+    {data.live && (
+      <div class="live-wrap">
+        <LiveDashboard lang={lang} url={data.live.url} embeddable={data.live.embeddable} metrics={data.live.metrics} />
+      </div>
+    )}
 
     <div class="layout">
       <div class="main">
@@ -132,6 +139,7 @@ const next = all[(idx + 1) % all.length];
   .head { padding-block: var(--space-8); border-bottom: var(--rule) solid var(--border); }
   .head h1 { margin-top: var(--space-3); font-size: var(--step-5); letter-spacing: -0.035em; }
   .tagline { margin-top: var(--space-4); font-size: var(--step-1); color: var(--text-muted); max-width: 52ch; line-height: var(--leading-snug); }
+  .live-wrap { margin-top: var(--space-10); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; margin-top: var(--space-6); }
 
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-12); margin-top: var(--space-10); }

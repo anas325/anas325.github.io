@@ -143,7 +143,14 @@
     "demo": "Live demo",
     "back": "All projects",
     "layers": "Pipeline layers",
-    "next": "Next project"
+    "next": "Next project",
+    "liveLabel": "Live",
+    "liveTitle": "Live dashboard",
+    "liveDesc": "Grafana reading the streaming path's serving tables, refreshed every 30 s. This is the running system, not a recording.",
+    "liveLoad": "Load live dashboard",
+    "liveOpen": "Open full screen",
+    "liveFrameTitle": "Live Grafana dashboard of AIS maritime traffic",
+    "liveBadge": "Live"
   },
   "experience": {
     "label": "02",

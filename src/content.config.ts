@@ -32,6 +32,22 @@ const projects = defineCollection({
         demo: z.url().nullable().default(null),
       })
       .default({ github: null, demo: null }),
+    /**
+     * A live dashboard for the project. `embeddable` stays false until the
+     * dashboard's server allows framing (Grafana allow_embedding + CSP
+     * frame-ancestors); until then the panel opens it in a new tab.
+     */
+    live: z
+      .object({
+        url: z.url(),
+        embeddable: z.boolean().default(false),
+        /** Short teaser on the home card, e.g. "~17k vessels tracked" */
+        stat: z.string().optional(),
+        /** 2–4 headline figures shown on the panel before it loads */
+        metrics: z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]),
+      })
+      .nullable()
+      .default(null),
     screenshot: z.string().nullable().default(null),
     screenshotAlt: z.string().optional(),
   }),

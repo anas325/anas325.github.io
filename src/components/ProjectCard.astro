@@ -12,20 +12,29 @@ export interface Props {
   stack: string[];
   layers: string[];
   headingLevel?: 'h2' | 'h3';
+  /** Set when the project has a running dashboard; the string is a short teaser. */
+  live?: string | true;
 }
-const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3' } = Astro.props;
+const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3', live } = Astro.props;
 const t = useTranslations(lang);
 const Heading = headingLevel;
 const shown = stack.slice(0, 6);
 const rest = stack.length - shown.length;
 ---
 
-<article class="card panel" data-project-layers={layers.join(' ')}>
+<article class:list={["card panel", { "card--live": live }]} data-project-layers={layers.join(' ')}>
   <div class="card__meta label">
     <span class="card__idx">P-{String(index).padStart(2, '0')}</span>
     {context && <span>{context}</span>}
     {year && <span class="card__year">{year}</span>}
   </div>
+  {live && (
+    <p class="card__live mono">
+      <span class="card__dot" aria-hidden="true"></span>
+      <span class="card__live-tag">{t.projects.liveBadge}</span>
+      {typeof live === 'string' && <span class="card__live-stat">{live}</span>}
+    </p>
+  )}
   <Heading class="card__title">
     <a href={href} class="card__link">{title}</a>
   </Heading>
@@ -65,4 +74,31 @@ const rest = stack.length - shown.length;
   .card__tagline { color: var(--text-muted); flex: 1; }
   .chip--more { color: var(--text-faint); }
   .card__cta { font-size: var(--step--1); color: var(--accent); }
+
+  /* Live project: green pulse + teaser, and a faint accent edge */
+  .card--live { border-color: color-mix(in srgb, #22c55e 35%, var(--border)); }
+  .card__live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+    margin: calc(var(--space-1) * -1) 0 0;
+    padding: var(--space-1) var(--space-3);
+    border: var(--rule) solid color-mix(in srgb, #22c55e 45%, transparent);
+    border-radius: var(--radius-pill);
+    background: rgb(34 197 94 / 0.1);
+    font-size: var(--step--2);
+    color: var(--text-muted);
+  }
+  .card__live-tag { color: #4ade80; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; }
+  :global([data-theme='light']) .card__live-tag { color: #15803d; }
+  .card__dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #22c55e; }
+  .card__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card__dot::after { animation: card-ping 1.6s var(--ease) infinite; }
+  }
+  @keyframes card-ping {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(2.8); opacity: 0; }
+  }
 </style>
