@@ -11,7 +11,7 @@
  *   { type: "done",  provider, ms }
  *   { type: "error", code }            // code: "unavailable" | "interrupted"
  *
- * Guardrails: origin allow-list, per-IP rate limit, input size caps, output
+ * Guardrails: origin allow-list, per-IP rate limit, body and input size caps, output
  * token cap, first-token timeout, Workers AI -> Groq fallback. Logs carry
  * timings and providers only, never message text.
  */
@@ -54,6 +54,8 @@ export const LIMITS = {
   maxMessages: 8,
   maxUserChars: 500,
   maxTotalChars: 4000,
+  /** Raw request body cap, checked before parsing. Generous over maxTotalChars for UTF-8 and JSON escapes. */
+  maxBodyBytes: 32_768,
   maxTokens: 450,
   temperature: 0.2,
   knowledgeTtlMs: 10 * 60_000,
@@ -128,6 +130,35 @@ export function validate(body: unknown): ChatRequest | string {
 
 // ---------------------------------------------------------------- http helpers
 
+class BodyTooLarge extends Error {}
+
+/** Read the body as text, giving up once it passes `max` bytes (Content-Length can be absent or wrong). */
+async function readCapped(req: Request, max: number): Promise<string> {
+  const declared = Number(req.headers.get('Content-Length'));
+  if (Number.isFinite(declared) && declared > max) throw new BodyTooLarge();
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      throw new BodyTooLarge();
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    buf.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(buf);
+}
+
 function corsHeaders(origin: string | null, env: Env): Record<string, string> {
   const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
   if (!origin || !allowed.includes(origin)) return {};
@@ -197,8 +228,9 @@ export async function handle(req: Request, env: Env, ctx?: Ctx): Promise<Respons
 
   let parsed: ChatRequest | string;
   try {
-    parsed = validate(await req.json());
-  } catch {
+    parsed = validate(JSON.parse(await readCapped(req, LIMITS.maxBodyBytes)));
+  } catch (err) {
+    if (err instanceof BodyTooLarge) return json(413, { error: 'too_large' }, cors);
     parsed = 'invalid JSON';
   }
   if (typeof parsed === 'string') return json(400, { error: 'bad_request', detail: parsed }, cors);

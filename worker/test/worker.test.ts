@@ -127,6 +127,31 @@ test('validates input size and shape', () => {
   assert.deepEqual(ok, { lang: 'fr', messages: [{ role: 'user', content: 'Bonjour' }] });
 });
 
+test('rejects oversized bodies with 413, with or without Content-Length', async () => {
+  installFetch();
+  const env = baseEnv();
+  const big = JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(LIMITS.maxBodyBytes) }] });
+  const declared = new Request('https://agent.test/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://example.test', 'Content-Length': String(big.length) },
+    body: big,
+  });
+  assert.equal((await handle(declared, env)).status, 413);
+  const enc = new TextEncoder();
+  const chunked = new Request('https://agent.test/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://example.test' },
+    body: new ReadableStream({
+      start(c) {
+        for (let i = 0; i < 8; i++) c.enqueue(enc.encode('x'.repeat(LIMITS.maxBodyBytes / 4)));
+        c.close();
+      },
+    }),
+    duplex: 'half',
+  } as RequestInit);
+  assert.equal((await handle(chunked, env)).status, 413);
+});
+
 test('returns 400 on bad JSON and 503 when knowledge is unreachable', async () => {
   installFetch({ knowledge: () => new Response('down', { status: 500 }) });
   const env = baseEnv({ AI: okAI });

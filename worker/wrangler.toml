@@ -10,7 +10,7 @@ binding = "AI"
 
 [vars]
 KNOWLEDGE_URL = "https://anas325.github.io/knowledge.json"
-ALLOWED_ORIGINS = "https://anas325.github.io,http://localhost:4321"
+ALLOWED_ORIGINS = "https://anas325.github.io"
 WORKERS_AI_MODEL = "@cf/qwen/qwen3.8-27b"
 GROQ_MODEL = "qwen/qwen3.8-27b"
 # Reasoning off on both providers: answers come straight away, no thinking tokens.

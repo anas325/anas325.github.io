@@ -1,3 +1,5 @@
 # Copy to .dev.vars for `npm run dev` (wrangler dev). Never commit .dev.vars.
 GROQ_API_KEY=gsk_...
 EVAL_TOKEN=any-long-random-string
+# Lets the local Astro dev server (npm run dev) call `wrangler dev`. Overrides wrangler.toml.
+ALLOWED_ORIGINS=https://anas325.github.io,http://localhost:4321
