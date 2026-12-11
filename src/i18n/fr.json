@@ -150,7 +150,14 @@
     "liveLoad": "Charger le tableau de bord",
     "liveOpen": "Ouvrir en plein écran",
     "liveFrameTitle": "Tableau de bord Grafana en direct du trafic maritime AIS",
-    "liveBadge": "Live"
+    "liveBadge": "Live",
+    "tryTitle": "Essayez-le en direct",
+    "tryEmpty": "Les réponses s’affichent ici, chaque fait relié à sa source.",
+    "replayLabel": "Replay",
+    "replayTitle": "Déroulé d’une exécution",
+    "replayPlay": "Lancer",
+    "replayAgain": "Rejouer",
+    "replayTrace": "trace · exécution illustrative"
   },
   "experience": {
     "label": "02",

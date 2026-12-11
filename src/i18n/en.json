@@ -150,7 +150,14 @@
     "liveLoad": "Load live dashboard",
     "liveOpen": "Open full screen",
     "liveFrameTitle": "Live Grafana dashboard of AIS maritime traffic",
-    "liveBadge": "Live"
+    "liveBadge": "Live",
+    "tryTitle": "Try it live",
+    "tryEmpty": "Answers stream here, with every fact linked to its source.",
+    "replayLabel": "Replay",
+    "replayTitle": "Replay of a run",
+    "replayPlay": "Play",
+    "replayAgain": "Replay",
+    "replayTrace": "trace · illustrative run"
   },
   "experience": {
     "label": "02",

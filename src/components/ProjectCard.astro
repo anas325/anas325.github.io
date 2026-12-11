@@ -1,5 +1,6 @@
 ---
 import { useTranslations, type Lang } from '@/i18n/utils';
+import type { CardBadge } from '@/lib/content';
 
 export interface Props {
   lang: Lang;
@@ -12,27 +13,27 @@ export interface Props {
   stack: string[];
   layers: string[];
   headingLevel?: 'h2' | 'h3';
-  /** Set when the project has a running dashboard; the string is a short teaser. */
-  live?: string | true;
+  /** LIVE or REPLAY badge with a short teaser (see projectBadge). */
+  badge?: CardBadge;
 }
-const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3', live } = Astro.props;
+const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3', badge } = Astro.props;
 const t = useTranslations(lang);
 const Heading = headingLevel;
 const shown = stack.slice(0, 6);
 const rest = stack.length - shown.length;
 ---
 
-<article class:list={["card panel", { "card--live": live }]} data-project-layers={layers.join(' ')}>
+<article class:list={["card panel", badge && `card--${badge.kind}`]} data-project-layers={layers.join(' ')}>
   <div class="card__meta label">
     <span class="card__idx">P-{String(index).padStart(2, '0')}</span>
     {context && <span>{context}</span>}
     {year && <span class="card__year">{year}</span>}
   </div>
-  {live && (
-    <p class="card__live mono">
-      <span class="card__dot" aria-hidden="true"></span>
-      <span class="card__live-tag">{t.projects.liveBadge}</span>
-      {typeof live === 'string' && <span class="card__live-stat">{live}</span>}
+  {badge && (
+    <p class:list={['status-badge', `status-badge--${badge.kind}`, 'card__badge']}>
+      <span class="status-badge__dot" aria-hidden="true"></span>
+      <span class="status-badge__tag">{badge.kind === 'live' ? t.projects.liveBadge : t.projects.replayLabel}</span>
+      {badge.stat && <span>{badge.stat}</span>}
     </p>
   )}
   <Heading class="card__title">
@@ -75,30 +76,8 @@ const rest = stack.length - shown.length;
   .chip--more { color: var(--text-faint); }
   .card__cta { font-size: var(--step--1); color: var(--accent); }
 
-  /* Live project: green pulse + teaser, and a faint accent edge */
+  /* LIVE / REPLAY projects: badge (styles in global.css) and a tinted edge */
   .card--live { border-color: color-mix(in srgb, #22c55e 35%, var(--border)); }
-  .card__live {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    align-self: flex-start;
-    margin: calc(var(--space-1) * -1) 0 0;
-    padding: var(--space-1) var(--space-3);
-    border: var(--rule) solid color-mix(in srgb, #22c55e 45%, transparent);
-    border-radius: var(--radius-pill);
-    background: rgb(34 197 94 / 0.1);
-    font-size: var(--step--2);
-    color: var(--text-muted);
-  }
-  .card__live-tag { color: #4ade80; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; }
-  :global([data-theme='light']) .card__live-tag { color: #15803d; }
-  .card__dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #22c55e; }
-  .card__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; }
-  @media (prefers-reduced-motion: no-preference) {
-    .card__dot::after { animation: card-ping 1.6s var(--ease) infinite; }
-  }
-  @keyframes card-ping {
-    0% { transform: scale(1); opacity: 0.8; }
-    100% { transform: scale(2.8); opacity: 0; }
-  }
+  .card--replay { border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+  .card__badge { margin-top: calc(var(--space-1) * -1); }
 </style>

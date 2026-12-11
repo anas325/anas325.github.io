@@ -3,7 +3,10 @@ import { render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import ArchDiagram from '@/components/ArchDiagram.astro';
 import LiveDashboard from '@/components/LiveDashboard.astro';
+import AgentTryIt from '@/components/AgentTryIt.astro';
+import ReplayPanel from '@/components/ReplayPanel.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
+import { AGENT_URL } from '@/lib/agent-config';
 import { localePath, useTranslations, type Lang } from '@/i18n/utils';
 
 export async function getStaticPaths() {
@@ -48,9 +51,19 @@ const next = all[(idx + 1) % all.length];
       )}
     </header>
 
-    {data.live && (
+    {data.live?.kind === 'dashboard' && (
       <div class="live-wrap">
         <LiveDashboard lang={lang} url={data.live.url} embeddable={data.live.embeddable} metrics={data.live.metrics} />
+      </div>
+    )}
+    {data.live?.kind === 'agent' && AGENT_URL && (
+      <div class="live-wrap">
+        <AgentTryIt lang={lang} description={data.live.description} metrics={data.live.metrics} suggestions={data.live.suggestions} />
+      </div>
+    )}
+    {!data.live && data.replay && (
+      <div class="live-wrap">
+        <ReplayPanel lang={lang} {...data.replay} />
       </div>
     )}
 

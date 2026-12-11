@@ -10,19 +10,29 @@ import { localePath, useTranslations, type Lang } from '@/i18n/utils';
 
 export interface Props {
   lang: Lang;
+  /** Replaces the default suggested questions. */
+  suggestions?: string[];
+  /**
+   * Inside a project-page showcase: full width, an empty-state hint, and no
+   * "How it works" link (the visitor is already on that page).
+   */
+  embedded?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, suggestions, embedded = false } = Astro.props;
 const t = useTranslations(lang).agent;
+const tp = useTranslations(lang).projects;
+const chips = suggestions?.length ? suggestions : t.suggestions;
 const strings = {
   you: t.you,
   thinking: t.thinking,
   errors: t.errors,
-  fallbackLinks: t.fallbackLinks,
+  // The contact anchor lives on the home page; make it work from any page.
+  fallbackLinks: t.fallbackLinks.replace('href="#contact"', `href="${localePath(lang)}#contact"`),
 };
 ---
 
 {AGENT_URL && (
-  <div class="ask" id="ask" data-agent data-url={AGENT_URL} data-lang={lang} data-i18n={JSON.stringify(strings)}>
+  <div class:list={['ask', { 'ask--embedded': embedded }]} id="ask" data-agent data-url={AGENT_URL} data-lang={lang} data-i18n={JSON.stringify(strings)}>
     <form class="ask__form">
       <label for="ask-input" class="ask__label label">
         <span class="ask__dot" aria-hidden="true"></span>{t.label}
@@ -36,17 +46,20 @@ const strings = {
       </div>
     </form>
     <ul class="ask__chips" aria-label={t.suggestionsLabel}>
-      {t.suggestions.map((q) => (
+      {chips.map((q) => (
         <li><button type="button" class="ask__chip" data-q={q}>{q}</button></li>
       ))}
     </ul>
     <div class="ask__panel panel" hidden>
       <div class="ask__log" role="log" aria-live="polite" aria-busy="false"></div>
       <div class="ask__foot">
-        <p>{t.note} <a href={localePath(lang, 'projects/portfolio-agent')}>{t.how} →</a></p>
+        <p>{t.note}{!embedded && <> <a href={localePath(lang, 'projects/portfolio-agent')}>{t.how} →</a></>}</p>
         <button type="button" class="ask__clear">{t.clear}</button>
       </div>
     </div>
+    {embedded && (
+      <p class="ask__empty mono"><span class="ask__caret" aria-hidden="true"></span>{tp.tryEmpty}</p>
+    )}
   </div>
 )}
 
@@ -76,6 +89,23 @@ const strings = {
 
 <style>
   .ask { margin-top: var(--space-8); max-width: 36rem; }
+  .ask--embedded { margin-top: 0; max-width: none; width: 100%; }
+  .ask--embedded .ask__label { display: none; }
+  .ask__empty {
+    display: flex; align-items: center; gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+    border: var(--rule) dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    font-size: var(--step--2);
+    color: var(--text-faint);
+  }
+  .ask__panel:not([hidden]) + .ask__empty { display: none; }
+  .ask__caret { width: 0.5rem; height: 1rem; background: var(--accent); flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ask__caret { animation: ask-caret 1.1s steps(1) infinite; }
+  }
+  @keyframes ask-caret { 50% { opacity: 0; } }
   .ask__label {
     display: inline-flex; align-items: center; gap: var(--space-2);
     margin-bottom: var(--space-2);

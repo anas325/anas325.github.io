@@ -1,0 +1,221 @@
+---
+/**
+ * REPLAY panel for projects with no public demo: an animated, illustrative
+ * trace of one run through the project's real pipeline or agent graph.
+ * Plays once when scrolled into view; "Replay" restarts it. Without JS, or
+ * with reduced motion, the whole trace is shown at once.
+ */
+import ShowcaseIntro from './ShowcaseIntro.astro';
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  description: string;
+  caption: string;
+  metrics: { value: string; label: string }[];
+  nodes: { id: string; label: string }[];
+  steps: { node: string; text: string }[];
+}
+const { lang, description, caption, metrics, nodes, steps } = Astro.props;
+const t = useTranslations(lang).projects;
+
+// One hue per node, in graph order.
+const hues = ['var(--text-faint)', '#f59e0b', 'var(--accent)', 'var(--line-ai)', '#22c55e', 'var(--accent-strong)', '#f472b6'];
+const hue = Object.fromEntries(nodes.map((n, i) => [n.id, hues[i % hues.length]]));
+const label = Object.fromEntries(nodes.map((n) => [n.id, n.label]));
+---
+
+<section class="showcase panel replay" aria-labelledby="replay-title" data-replay>
+  <div class="showcase__grid">
+    <ShowcaseIntro kind="replay" badge={t.replayLabel} title={t.replayTitle} titleId="replay-title" description={description} metrics={metrics} caption={caption}>
+      <button type="button" class="btn btn--primary" data-replay-btn data-again={`↻ ${t.replayAgain}`}>▶ {t.replayPlay}</button>
+    </ShowcaseIntro>
+
+    <div class="showcase__side replay__side">
+      <div class="replay__window">
+        <div class="replay__bar mono">
+          <span class="replay__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>{t.replayTrace}</span>
+          <span class="replay__count" data-replay-count aria-hidden="true">{steps.length}/{steps.length}</span>
+        </div>
+
+        <ol class="replay__nodes" aria-hidden="true">
+          {nodes.map((n, i) => (
+            <li data-node={n.id} style={`--hue:${hue[n.id]}`}>
+              <span class="replay__node">{n.label}</span>
+              {i < nodes.length - 1 && <span class="replay__arrow">→</span>}
+            </li>
+          ))}
+        </ol>
+        <div class="replay__progress" aria-hidden="true"><span data-replay-bar></span></div>
+
+        <ol class="replay__log" data-replay-log>
+          {steps.map((s, i) => (
+            <li data-node={s.node} style={`--hue:${hue[s.node]}`}>
+              <span class="replay__n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="replay__tag mono">{label[s.node]}</span>
+              <span class="replay__text">{s.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .replay__side { padding-left: 0; }
+  .replay__window {
+    display: flex; flex-direction: column;
+    border: var(--rule) solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .replay__bar {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--rule) solid var(--border);
+    font-size: var(--step--2);
+    color: var(--text-faint);
+  }
+  .replay__lights { display: inline-flex; gap: 5px; }
+  .replay__lights i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+  .replay__count { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .replay__nodes {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+    list-style: none; margin: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+  .replay__nodes li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .replay__node {
+    font: 500 var(--step--2) var(--font-mono);
+    padding: 0.25rem 0.55rem;
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text-faint);
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .replay__nodes li.is-active .replay__node {
+    color: var(--text);
+    border-color: var(--hue);
+    background: color-mix(in srgb, var(--hue) 14%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 18%, transparent);
+  }
+  .replay__arrow { color: var(--text-faint); font-size: var(--step--2); }
+
+  .replay__progress { height: 2px; background: var(--border); }
+  .replay__progress span { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 400ms var(--ease); }
+
+  .replay__log {
+    list-style: none; margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    height: 19rem;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: var(--space-2);
+    scroll-behavior: smooth;
+  }
+  .replay__log li {
+    display: grid;
+    grid-template-columns: 1.5rem auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    line-height: var(--leading-snug);
+  }
+  .replay__n { color: var(--text-faint); font-size: var(--step--2); }
+  .replay__tag {
+    font-size: var(--step--2);
+    color: var(--hue);
+    white-space: nowrap;
+  }
+  .replay__text { color: var(--text-muted); }
+  .replay__log li:last-child .replay__text { color: var(--text); }
+
+  /* With JS: steps appear one by one */
+  .replay.is-ready .replay__log li { display: none; }
+  .replay.is-ready .replay__log li.is-shown { display: grid; }
+  @media (prefers-reduced-motion: no-preference) {
+    .replay.is-ready .replay__log li.is-shown { animation: replay-in 320ms var(--ease) both; }
+  }
+  @keyframes replay-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 48rem) {
+    .replay__side { padding-left: var(--space-5); }
+    .replay__log { height: 22rem; }
+    .replay__log li { grid-template-columns: auto minmax(0, 1fr); }
+    .replay__n { display: none; }
+  }
+</style>
+
+<script>
+  const STEP_MS = 1100;
+
+  function initReplay() {
+    document.querySelectorAll<HTMLElement>('[data-replay]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const btn = root.querySelector<HTMLButtonElement>('[data-replay-btn]')!;
+      const log = root.querySelector<HTMLElement>('[data-replay-log]')!;
+      const bar = root.querySelector<HTMLElement>('[data-replay-bar]')!;
+      const count = root.querySelector<HTMLElement>('[data-replay-count]')!;
+      const steps = [...log.querySelectorAll<HTMLElement>('li')];
+      const nodes = [...root.querySelectorAll<HTMLElement>('.replay__nodes li')];
+      const playLabel = btn.textContent;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let timer = 0;
+
+      const show = (n: number) => {
+        steps.forEach((s, i) => s.classList.toggle('is-shown', i < n));
+        const active = steps[n - 1]?.dataset.node;
+        nodes.forEach((el) => el.classList.toggle('is-active', el.dataset.node === active));
+        bar.style.width = `${(n / steps.length) * 100}%`;
+        count.textContent = `${n}/${steps.length}`;
+        log.scrollTop = log.scrollHeight;
+      };
+
+      const play = () => {
+        clearInterval(timer);
+        if (reduce) {
+          show(steps.length);
+          return;
+        }
+        let n = 0;
+        show(0);
+        btn.textContent = playLabel;
+        timer = window.setInterval(() => {
+          show(++n);
+          if (n >= steps.length) {
+            clearInterval(timer);
+            btn.textContent = btn.dataset.again!;
+          }
+        }, STEP_MS);
+      };
+
+      root.classList.add('is-ready');
+      show(0);
+      btn.addEventListener('click', play);
+
+      // Start once, the first time the trace window is mostly on screen
+      // (not the whole panel: on phones it is taller than the viewport).
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            play();
+          }
+        },
+        { threshold: 0.5 },
+      );
+      io.observe(root.querySelector('.replay__window')!);
+    });
+  }
+  initReplay();
+  document.addEventListener('astro:page-load', initReplay);
+</script>

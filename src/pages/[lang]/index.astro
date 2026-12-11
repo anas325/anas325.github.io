@@ -8,7 +8,8 @@ import Contact from '@/components/Contact.astro';
 import Accent from '@/components/Accent.astro';
 import AskAgent from '@/components/AskAgent.astro';
 import { getSite } from '@/data';
-import { getProjects } from '@/lib/content';
+import { getProjects, projectBadge } from '@/lib/content';
+import { AGENT_URL } from '@/lib/agent-config';
 import { langPaths, localePath, useTranslations, type Lang } from '@/i18n/utils';
 
 export const getStaticPaths = langPaths;
@@ -68,7 +69,7 @@ const featured = allProjects.filter((p) => p.data.featured).slice(0, 3);
           year={p.data.year}
           stack={p.data.stack}
           layers={p.data.layers}
-          live={p.data.live ? (p.data.live.stat ?? true) : undefined}
+          badge={projectBadge(p.data, AGENT_URL)}
         />
       ))}
     </div>

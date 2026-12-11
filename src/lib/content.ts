@@ -46,3 +46,16 @@ export const slugifyTag = (tag: string) =>
 
 /** "TODO…" strings coming from frontmatter are never published. */
 export const isTodo = (s: string | null | undefined) => !s || /^TODO\b/.test(s.trim());
+
+/**
+ * Status badge for a project card: LIVE when visitors can use it now (the
+ * assistant only counts when the site was built with an agent URL), REPLAY
+ * when the page has an illustrative replay instead.
+ */
+export function projectBadge(data: Project['data'], agentUrl: string): CardBadge | undefined {
+  const live = data.live;
+  if (live && (live.kind !== 'agent' || agentUrl)) return { kind: 'live', stat: live.stat };
+  if (data.replay) return { kind: 'replay', stat: data.replay.stat };
+  return undefined;
+}
+export type CardBadge = { kind: 'live' | 'replay'; stat?: string };

@@ -1,7 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
-import { getProjects } from '@/lib/content';
+import { getProjects, projectBadge } from '@/lib/content';
+import { AGENT_URL } from '@/lib/agent-config';
 import { langPaths, useTranslations, type Lang } from '@/i18n/utils';
 
 export const getStaticPaths = langPaths;
@@ -29,7 +30,7 @@ const projects = await getProjects(lang);
           year={p.data.year}
           stack={p.data.stack}
           layers={p.data.layers}
-          live={p.data.live ? (p.data.live.stat ?? true) : undefined}
+          badge={projectBadge(p.data, AGENT_URL)}
           headingLevel="h2"
         />
       ))}

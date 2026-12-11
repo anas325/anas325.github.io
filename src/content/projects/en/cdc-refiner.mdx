@@ -36,5 +36,33 @@ highlights:
 links:
   github: null
   demo: null
+replay:
+  stat: "~70% F1"
+  description: "There is no public demo, so this replays one run through the real graph: find gaps, resolve them from the annexes or ask a person, check the answers, export."
+  caption: "Illustrative run on a made-up spec, not a client document or a recording."
+  metrics:
+    - { value: "~70%", label: "F1 on gap detection" }
+    - { value: "10", label: "annotated specs in the benchmark" }
+    - { value: "3 + 1", label: "agents plus a human in the loop" }
+  nodes:
+    - { id: load, label: "Section" }
+    - { id: finder, label: "Gap finder" }
+    - { id: filler, label: "Gap filler" }
+    - { id: human, label: "Stakeholder" }
+    - { id: critic, label: "Critic" }
+    - { id: export, label: "Export" }
+  steps:
+    - { node: load, text: "Section 3 · Functional requirements loaded (12 requirements)" }
+    - { node: finder, text: "Gap · missing: no requirement says how users reset a password" }
+    - { node: finder, text: "Gap · ambiguous: “the app must be fast” has no response-time target" }
+    - { node: finder, text: "Gap · contradiction: §3.4 allows guest checkout, §5.1 requires an account" }
+    - { node: filler, text: "Resolved from annex B (security policy): reset by e-mail link, valid 30 min" }
+    - { node: filler, text: "No source for a response time → question drafted for the stakeholder" }
+    - { node: human, text: "“95% of screens under 2 s on a 4G connection.”" }
+    - { node: critic, text: "Checked against accepted answers: consistent with §2 (mobile-first) ✓" }
+    - { node: filler, text: "Contradiction → question: keep guest checkout or require an account?" }
+    - { node: human, text: "“Guest checkout stays; creating an account is optional.”" }
+    - { node: critic, text: "§5.1 updated, no conflict left in section 3 ✓" }
+    - { node: export, text: "Section complete → exported to Word; QA report lists 1 assumption, 0 open points" }
 screenshot: null
 ---

@@ -37,5 +37,33 @@ highlights:
 links:
   github: null
   demo: null
+replay:
+  stat: "~70 % F1"
+  description: "Pas de démo publique : voici le déroulé d’un passage dans le vrai graphe : trouver les manques, les combler depuis les annexes ou poser la question, vérifier les réponses, exporter."
+  caption: "Exécution illustrative sur un cahier des charges inventé : ni un document client, ni un enregistrement."
+  metrics:
+    - { value: "~70 %", label: "de F1 en détection de manques" }
+    - { value: "10", label: "cahiers des charges annotés" }
+    - { value: "3 + 1", label: "agents et un humain dans la boucle" }
+  nodes:
+    - { id: load, label: "Section" }
+    - { id: finder, label: "Détecteur" }
+    - { id: filler, label: "Complétion" }
+    - { id: human, label: "Partie prenante" }
+    - { id: critic, label: "Critique" }
+    - { id: export, label: "Export" }
+  steps:
+    - { node: load, text: "Section 3 · Exigences fonctionnelles chargées (12 exigences)" }
+    - { node: finder, text: "Manque : aucune exigence ne dit comment réinitialiser un mot de passe" }
+    - { node: finder, text: "Ambiguïté : « l’application doit être rapide » sans temps de réponse cible" }
+    - { node: finder, text: "Contradiction : le §3.4 autorise l’achat sans compte, le §5.1 exige un compte" }
+    - { node: filler, text: "Résolu depuis l’annexe B (politique de sécurité) : lien par e-mail, valable 30 min" }
+    - { node: filler, text: "Aucune source pour le temps de réponse → question rédigée pour la partie prenante" }
+    - { node: human, text: "« 95 % des écrans en moins de 2 s en 4G. »" }
+    - { node: critic, text: "Vérifié face aux réponses acceptées : cohérent avec le §2 (mobile d’abord) ✓" }
+    - { node: filler, text: "Contradiction → question : garder l’achat sans compte ou exiger un compte ?" }
+    - { node: human, text: "« L’achat sans compte reste ; la création de compte est facultative. »" }
+    - { node: critic, text: "§5.1 mis à jour, plus aucun conflit dans la section 3 ✓" }
+    - { node: export, text: "Section complète → export Word ; le rapport QA liste 1 hypothèse, 0 point ouvert" }
 screenshot: null
 ---

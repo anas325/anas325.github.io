@@ -5,6 +5,9 @@ import { z } from 'astro/zod';
 /** Pipeline layers shown in the hero diagram. Keep in sync with HeroPipeline. */
 export const LAYERS = ['sources', 'kafka', 'spark', 'lake', 'models', 'dashboard'] as const;
 
+/** 2–4 headline figures shown on a showcase panel. */
+const metrics = z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]);
+
 /**
  * Projects: one MDX file per language, same filename in each folder.
  *   src/content/projects/en/bvc.mdx  ->  /en/projects/bvc/
@@ -33,18 +36,47 @@ const projects = defineCollection({
       })
       .default({ github: null, demo: null }),
     /**
-     * A live dashboard for the project. `embeddable` stays false until the
-     * dashboard's server allows framing (Grafana allow_embedding + CSP
-     * frame-ancestors); until then the panel opens it in a new tab.
+     * Something visitors can use right now, shown as a LIVE panel on the
+     * project page and a LIVE badge on its card.
+     * - dashboard: an external dashboard. `embeddable` stays false until its
+     *   server allows framing (Grafana allow_embedding + CSP frame-ancestors);
+     *   until then the panel opens it in a new tab.
+     * - agent: the site's own assistant, embedded in the panel.
      */
     live: z
+      .discriminatedUnion('kind', [
+        z.object({
+          kind: z.literal('dashboard'),
+          url: z.url(),
+          embeddable: z.boolean().default(false),
+          stat: z.string().optional(),
+          metrics,
+        }),
+        z.object({
+          kind: z.literal('agent'),
+          stat: z.string().optional(),
+          description: z.string(),
+          metrics,
+          suggestions: z.array(z.string()).max(4).default([]),
+        }),
+      ])
+      .nullable()
+      .default(null),
+    /**
+     * An animated, illustrative replay of one run, for projects with no public
+     * demo. Always labelled as a replay; `caption` says what it is and isn't.
+     */
+    replay: z
       .object({
-        url: z.url(),
-        embeddable: z.boolean().default(false),
-        /** Short teaser on the home card, e.g. "~17k vessels tracked" */
         stat: z.string().optional(),
-        /** 2–4 headline figures shown on the panel before it loads */
-        metrics: z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]),
+        description: z.string(),
+        caption: z.string(),
+        metrics,
+        nodes: z.array(z.object({ id: z.string(), label: z.string() })).min(2).max(7),
+        steps: z.array(z.object({ node: z.string(), text: z.string() })).min(2).max(20),
+      })
+      .refine((r) => r.steps.every((st) => r.nodes.some((n) => n.id === st.node)), {
+        message: 'every replay step must use a node id from replay.nodes',
       })
       .nullable()
       .default(null),

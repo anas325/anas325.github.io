@@ -1,0 +1,61 @@
+---
+/**
+ * "Try it live" panel for the Portfolio Assistant project page: the real
+ * assistant widget, embedded next to the project's headline figures.
+ * Renders nothing when no agent URL is configured (same rule as AskAgent).
+ */
+import AskAgent from './AskAgent.astro';
+import ShowcaseIntro from './ShowcaseIntro.astro';
+import { AGENT_URL } from '@/lib/agent-config';
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  description: string;
+  metrics: { value: string; label: string }[];
+  suggestions: string[];
+}
+const { lang, description, metrics, suggestions } = Astro.props;
+const t = useTranslations(lang).projects;
+---
+
+{AGENT_URL && (
+  <section class="showcase panel tryit" aria-labelledby="tryit-title">
+    <div class="showcase__grid">
+      <ShowcaseIntro kind="live" badge={t.liveLabel} title={t.tryTitle} titleId="tryit-title" description={description} metrics={metrics} />
+      <div class="showcase__side tryit__side">
+        <div class="tryit__window">
+          <div class="tryit__bar mono" aria-hidden="true">
+            <span class="tryit__lights"><i></i><i></i><i></i></span>
+            <span>ask-about-anas · workers-ai → groq</span>
+          </div>
+          <div class="tryit__body">
+            <AskAgent lang={lang} suggestions={suggestions} embedded />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .tryit__side { padding-left: 0; }
+  .tryit__window {
+    border: var(--rule) solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .tryit__bar {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--rule) solid var(--border);
+    font-size: var(--step--2);
+    color: var(--text-faint);
+  }
+  .tryit__lights { display: inline-flex; gap: 5px; }
+  .tryit__lights i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+  .tryit__body { padding: var(--space-4); }
+  @media (max-width: 48rem) { .tryit__side { padding-left: var(--space-5); } }
+</style>
