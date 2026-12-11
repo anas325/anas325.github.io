@@ -266,6 +266,22 @@ test('Groq goes direct when the gateway URL cannot be resolved', async () => {
   assert.equal(seen[0].headers.get('cf-aig-cache-ttl'), null);
 });
 
+test('Groq retries directly when the gateway answers with an error', async () => {
+  const urls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.includes('/knowledge.json')) return Response.json(KNOWLEDGE);
+    urls.push(url);
+    if (url.includes('gateway.ai.cloudflare.com')) return new Response('gateway down', { status: 502 });
+    return new Response(openAiChunks(['hello [[ais]]']));
+  }) as typeof fetch;
+  const ai = { ...recordingAI({ fail: true }), gateway: () => ({ getUrl: async () => 'https://gateway.ai.cloudflare.com/v1/a/portfolio/groq' }) };
+  const evs = await events(await handle(chatRequest(ask()), baseEnv({ AI: ai, GROQ_API_KEY: 'k', AI_GATEWAY_ID: 'portfolio' })));
+  assert.equal(urls.length, 2);
+  assert.equal(urls[1], 'https://api.groq.com/openai/v1/chat/completions');
+  assert.ok(evs.some((e) => e.type === 'done' && e.provider === 'groq'));
+});
+
 // ---------------------------------------------------------------- reasoning off
 
 function captureGroqBody() {

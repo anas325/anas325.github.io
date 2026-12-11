@@ -172,30 +172,50 @@ export function groq(
   return {
     name: 'groq',
     async stream(messages, opts) {
-      const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
-      let url = GROQ_DIRECT;
+      const baseHeaders: Record<string, string> = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
+      const body = JSON.stringify({
+        ...extra,
+        model,
+        messages,
+        stream: true,
+        max_completion_tokens: opts.maxTokens,
+        temperature: opts.temperature,
+      });
+      const post = (url: string, headers: Record<string, string>) => fetchImpl(url, { method: 'POST', headers, body });
+
+      let res: Response | undefined;
+      let gatewayFailure: string | undefined;
       if (gateway) {
         try {
-          url = `${(await gateway.baseUrl()).replace(/\/+$/, '')}/chat/completions`;
-          headers['cf-aig-cache-ttl'] = String(gateway.cacheTtl);
+          const url = `${(await gateway.baseUrl()).replace(/\/+$/, '')}/chat/completions`;
+          const headers: Record<string, string> = { ...baseHeaders, 'cf-aig-cache-ttl': String(gateway.cacheTtl) };
           if (opts.skipCache) headers['cf-aig-skip-cache'] = 'true';
-        } catch {
-          url = GROQ_DIRECT; // gateway lookup failed: go direct rather than lose the fallback
+          res = await post(url, headers);
+          if (!res.ok || !res.body) {
+            gatewayFailure = `gateway HTTP ${res.status}`;
+            res = undefined;
+          }
+        } catch (err) {
+          gatewayFailure = `gateway ${String((err as Error)?.message ?? err).slice(0, 80)}`;
         }
       }
-      const res = await fetchImpl(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          ...extra,
-          model,
-          messages,
-          stream: true,
-          max_completion_tokens: opts.maxTokens,
-          temperature: opts.temperature,
-        }),
-      });
-      if (!res.ok || !res.body) throw new ProviderError('groq', `HTTP ${res.status}`);
+      // No gateway, or the gateway path failed: call Groq directly so a gateway problem never costs us the fallback.
+      if (!res) {
+        try {
+          res = await post(GROQ_DIRECT, baseHeaders);
+        } catch (err) {
+          throw new ProviderError('groq', `${gatewayFailure ? `${gatewayFailure}; ` : ''}direct ${String((err as Error)?.message ?? err).slice(0, 80)}`);
+        }
+      }
+      if (!res.ok || !res.body) {
+        let detail = '';
+        try {
+          detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 120);
+        } catch {
+          /* body unreadable: status alone is enough */
+        }
+        throw new ProviderError('groq', `${gatewayFailure ? `${gatewayFailure}; ` : ''}HTTP ${res.status}${detail ? ` ${detail}` : ''}`);
+      }
       return stripThinking(textDeltas(res.body));
     },
   };
