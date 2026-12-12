@@ -5,6 +5,7 @@ import ArchDiagram from '@/components/ArchDiagram.astro';
 import LiveDashboard from '@/components/LiveDashboard.astro';
 import AgentTryIt from '@/components/AgentTryIt.astro';
 import ReplayPanel from '@/components/ReplayPanel.astro';
+import CdcGraph from '@/components/CdcGraph.astro';
 import SpotlightPanel from '@/components/SpotlightPanel.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
 import { AGENT_URL } from '@/lib/agent-config';
@@ -109,6 +110,13 @@ const next = all[(idx + 1) % all.length];
       <h2 id="architecture" class="label sub">{t.projects.architecture}</h2>
       <ArchDiagram id={data.architecture} lang={lang} title={data.title} />
     </section>
+
+    {data.graph === 'cdc' && (
+      <section aria-labelledby="graph" class="block">
+        <h2 id="graph" class="label sub">{t.projects.graph}</h2>
+        <CdcGraph lang={lang} />
+      </section>
+    )}
 
     <div class="layout layout--rest">
       <div class="main">

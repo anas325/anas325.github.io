@@ -134,6 +134,7 @@
     "read": "Lire l’étude de cas",
     "summary": "En résumé",
     "architecture": "Architecture",
+    "graph": "Graphe des agents",
     "architectureDesc": "Schéma d’architecture",
     "stack": "Stack",
     "highlights": "Résultats clés & choix de conception",

@@ -27,6 +27,8 @@ const projects = defineCollection({
     layers: z.array(z.enum(LAYERS)).default([]),
     /** Key in src/data/architectures.ts */
     architecture: z.string(),
+    /** Extra hand-drawn diagram shown under the architecture one. */
+    graph: z.enum(['cdc']).nullable().default(null),
     /** 3–5 results or design decisions */
     highlights: z.array(z.object({ title: z.string(), body: z.string() })).min(3).max(5),
     links: z

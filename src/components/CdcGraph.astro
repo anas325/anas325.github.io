@@ -1,0 +1,248 @@
+---
+/**
+ * The CDC Refiner's LangGraph, drawn from its build_graph(): every node and
+ * edge below exists in the code under the same name. Laid out by hand because
+ * ArchDiagram's grid can't draw a loop.
+ *
+ * A pulse follows one full run: a turn that stops for a human, a turn that
+ * doesn't, then the write-up. Its timing and the node highlights are generated
+ * at build time, so there is no client script. Static with reduced motion.
+ */
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const L = (en: string, fr: string) => (lang === 'fr' ? fr : en);
+
+type Kind = 'llm' | 'code' | 'human';
+const H = 54;
+// cx/cy are box centres.
+const nodes: { id: string; cx: number; cy: number; w: number; kind: Kind; sub: string }[] = [
+  { id: 'ingest', cx: 132, cy: 90, w: 140, kind: 'code', sub: L('split CDC, load RAG', 'découpe, charge RAG') },
+  { id: 'initial_scan', cx: 312, cy: 90, w: 140, kind: 'llm', sub: L('every section', 'chaque section') },
+  { id: 'orchestrator', cx: 520, cy: 90, w: 180, kind: 'code', sub: L('picks the next step', 'choisit la suite') },
+  { id: 'synthesizer', cx: 775, cy: 90, w: 130, kind: 'llm', sub: L('writes the .qmd', 'rédige le .qmd') },
+  { id: 'final_validator', cx: 945, cy: 90, w: 140, kind: 'llm', sub: L('QA report', 'rapport QA') },
+  { id: 'gap_finder', cx: 810, cy: 230, w: 140, kind: 'llm', sub: L('finds, closes gaps', 'trouve les lacunes') },
+  { id: 'gap_filler', cx: 810, cy: 360, w: 140, kind: 'llm', sub: L('annexes, or asks', 'annexes ou question') },
+  { id: 'human_input', cx: 520, cy: 360, w: 140, kind: 'human', sub: L('the graph waits', 'le graphe attend') },
+  { id: 'integrate_answers', cx: 270, cy: 360, w: 150, kind: 'code', sub: L('answer or assumption', 'réponse ou hypothèse') },
+  { id: 'critic', cx: 270, cy: 230, w: 140, kind: 'llm', sub: L('checks new content', 'vérifie les ajouts') },
+];
+
+const edges: { from: string; to: string; d: string; label?: string; at?: [number, number, ('start' | 'middle' | 'end')?]; alt?: boolean }[] = [
+  { from: 'START', to: 'ingest', d: 'M38 90 H62' },
+  { from: 'ingest', to: 'initial_scan', d: 'M202 90 H242' },
+  { from: 'initial_scan', to: 'orchestrator', d: 'M382 90 H430' },
+  { from: 'orchestrator', to: 'gap_finder', d: 'M580 117 V230 H740', label: L('section or new answers', 'section ou réponses'), at: [662, 222] },
+  { from: 'gap_finder', to: 'gap_filler', d: 'M810 257 V333' },
+  { from: 'gap_filler', to: 'human_input', d: 'M740 360 H590', label: L('questions to ask', 'questions à poser'), at: [667, 352] },
+  { from: 'human_input', to: 'integrate_answers', d: 'M450 360 H345' },
+  { from: 'integrate_answers', to: 'critic', d: 'M240 333 V257' },
+  { from: 'critic', to: 'orchestrator', d: 'M340 230 H460 V117', label: L('next turn', 'tour suivant'), at: [396, 222] },
+  { from: 'orchestrator', to: 'synthesizer', d: 'M610 90 H710', label: L('all complete', 'tout complet'), at: [658, 82] },
+  { from: 'synthesizer', to: 'final_validator', d: 'M840 90 H875' },
+  { from: 'final_validator', to: 'END', d: 'M1015 90 H1036' },
+  { from: 'gap_filler', to: 'critic', d: 'M765 333 V295 H300 V257', label: L('nothing to ask', 'rien à demander'), at: [660, 287], alt: true },
+  { from: 'orchestrator', to: 'human_input', d: 'M520 117 V333', label: L('already waiting', 'déjà en attente'), at: [512, 268, 'end'], alt: true },
+  { from: 'orchestrator', to: 'END', d: 'M520 63 V34 H1050 V76', label: L('turn limit hit, blocking gaps still open', 'limite de tours atteinte, lacunes bloquantes ouvertes'), at: [785, 26], alt: true },
+];
+
+/* ---- One run as a timed walk: [x, y, node reached here?, seconds to hold] ---- */
+const SPEED = 330; // px per second
+const END_HOLD = 1.5;
+const walk: [number, number, string?, number?][] = [
+  [24, 90], [132, 90, 'ingest'], [312, 90, 'initial_scan'], [520, 90, 'orchestrator'],
+  [580, 90], [580, 230], [810, 230, 'gap_finder'], [810, 360, 'gap_filler'], [520, 360, 'human_input', 1.6],
+  [270, 360, 'integrate_answers'], [240, 360], [240, 230], [270, 230, 'critic'], [460, 230], [460, 90], [520, 90, 'orchestrator'],
+  [580, 90], [580, 230], [810, 230, 'gap_finder'], [810, 360, 'gap_filler'],
+  [765, 360], [765, 295], [300, 295], [300, 230, 'critic'], [460, 230], [460, 90], [520, 90, 'orchestrator'],
+  [775, 90, 'synthesizer'], [945, 90, 'final_validator'], [1050, 90],
+];
+let len = 0;
+let clock = 0;
+const stops: { t: number; len: number }[] = [];
+const visits: Record<string, [number, number][]> = {};
+walk.forEach(([x, y, id, hold = 0], i) => {
+  if (i > 0) {
+    const step = Math.abs(x - walk[i - 1][0]) + Math.abs(y - walk[i - 1][1]);
+    len += step;
+    clock += step / SPEED;
+  }
+  stops.push({ t: clock, len });
+  if (hold) stops.push({ t: clock + hold, len });
+  if (id) (visits[id] ??= []).push([clock, clock + hold]);
+  clock += hold;
+});
+const total = clock + END_HOLD;
+const pct = (s: number) => `${((Math.max(0, s) / total) * 100).toFixed(2)}%`;
+const runPath = walk.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+
+const css = [
+  `@keyframes cdc-pulse{${stops.map((s) => `${pct(s.t)}{offset-distance:${((s.len / len) * 100).toFixed(2)}%;opacity:1}`).join('')}${pct(clock + 0.3)},100%{offset-distance:100%;opacity:0}}`,
+  ...Object.entries(visits).map(
+    ([id, at]) =>
+      `@keyframes cdc-${id}{0%{opacity:0}${at.map(([a, b]) => `${pct(a - 0.25)}{opacity:0}${pct(a)},${pct(b + 0.01)}{opacity:1}${pct(b + 0.6)}{opacity:0}`).join('')}100%{opacity:0}}`,
+  ),
+].join('\n');
+
+const notes = [
+  {
+    title: L('It always stops', 'Il s’arrête toujours'),
+    body: L(
+      'The turn limit is checked before anything else. At the limit, minor gaps are deferred and the document is still written; if a blocking gap is open, the run ends and says why.',
+      'La limite de tours est vérifiée avant tout le reste. Une fois atteinte, les lacunes mineures sont reportées et le document est rédigé ; si une lacune bloquante reste ouverte, l’exécution s’arrête et dit pourquoi.',
+    ),
+  },
+  {
+    title: L('A person beats a guess', 'Une réponse prime sur une hypothèse'),
+    body: L(
+      'Skipped questions become explicit assumptions. When an answer settles a contradiction, the assumptions behind it are retired by a fixed rule, with no LLM call.',
+      'Une question ignorée devient une hypothèse explicite. Quand une réponse tranche une contradiction, les hypothèses en cause sont retirées par une règle fixe, sans appel au LLM.',
+    ),
+  },
+  {
+    title: L('New answers get re-read', 'Les réponses sont relues'),
+    body: L(
+      'Each answer goes through the critic, then back to the gap finder. The critic can reopen a section that was already complete.',
+      'Chaque réponse passe par le critic, puis revient au gap finder. Le critic peut rouvrir une section déjà complète.',
+    ),
+  },
+];
+const legend: [Kind, string][] = [
+  ['llm', L('LLM agent', 'Agent LLM')],
+  ['code', L('Routing & state', 'Routage & état')],
+  ['human', L('Person', 'Humain')],
+];
+const title = L('Agent graph', 'Graphe des agents');
+---
+
+<figure class="graph">
+  <div class="graph__card">
+    <div class="graph__head">
+      <span class="label">LangGraph · StateGraph</span>
+      <ul class="graph__legend">
+        {legend.map(([kind, text]) => <li><span class={`sw sw--${kind}`} aria-hidden="true"></span>{text}</li>)}
+        <li><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" /></svg>{L('Alternative route', 'Autre chemin')}</li>
+      </ul>
+    </div>
+    <div class="graph__scroll" tabindex="0" role="region" aria-label={title}>
+      <svg viewBox="0 0 1074 410" role="img" aria-labelledby="cdc-graph-title" aria-describedby="cdc-graph-desc">
+        <title id="cdc-graph-title">{title}</title>
+        <defs>
+          <marker id="cdc-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L8 4 L0 8 z" class="arrow" />
+          </marker>
+        </defs>
+
+        {edges.map((e) => <path d={e.d} class:list={['edge', e.alt && 'edge--alt']} marker-end="url(#cdc-arrow)" />)}
+        <circle class="pulse" r="5" style={`offset-path:path("${runPath}");--run:${total.toFixed(2)}s`} />
+        {edges.map((e) => e.label && e.at && <text x={e.at[0]} y={e.at[1]} text-anchor={e.at[2] ?? 'middle'} class="edge__label">{e.label}</text>)}
+
+        <g class="terminal"><circle cx="24" cy="90" r="14" /><path d="M20 84 L30 90 L20 96 Z" /><text x="24" y="122">START</text></g>
+        <g class="terminal"><circle cx="1050" cy="90" r="14" /><rect x="1045" y="85" width="10" height="10" /><text x="1050" y="122">END</text></g>
+
+        {nodes.map((n) => {
+          const box = { x: n.cx - n.w / 2, y: n.cy - H / 2, width: n.w, height: H, rx: 8 };
+          return (
+            <g class={`node node--${n.kind}`}>
+              <rect {...box} class="node__base" />
+              <rect {...box} class="node__box" />
+              <rect {...box} class="node__glow" style={`animation-name:cdc-${n.id};--run:${total.toFixed(2)}s`} />
+              <text x={box.x + 12} y={n.cy - 4} class="node__label">{n.id}</text>
+              <text x={box.x + 12} y={n.cy + 13} class="node__sub">{n.sub}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </div>
+
+  <details class="graph__text">
+    <summary class="mono">{t.diagram.textDesc}</summary>
+    <ul id="cdc-graph-desc">
+      {edges.map((e) => <li>{e.from} → {e.to}{e.label && <span class="mono"> ({e.label})</span>}</li>)}
+    </ul>
+  </details>
+
+  <ul class="graph__notes">
+    {notes.map((n) => <li><h3>{n.title}</h3><p>{n.body}</p></li>)}
+  </ul>
+</figure>
+
+<style is:global set:html={css}></style>
+<style>
+  .graph { margin: 0; --human: #f59e0b; }
+  :global([data-theme='light']) .graph { --human: #b45309; }
+  .graph__card {
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card-sheen), var(--surface);
+    overflow: hidden;
+  }
+  :global([data-theme='light']) .graph__card { box-shadow: var(--shadow); }
+  .graph__head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: var(--space-3) var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--rule) solid var(--border);
+  }
+  .graph__head .label { text-transform: none; }
+  .graph__legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; padding: 0; font-size: var(--step--2); color: var(--text-muted); }
+  .graph__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .graph__legend svg { width: 22px; height: 8px; stroke: var(--text-faint); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .sw { width: 12px; height: 9px; border-radius: 3px; border: 1px solid var(--border-strong); background: var(--surface-2); }
+  .sw--llm { background: var(--accent-soft); border-color: var(--accent); }
+  .sw--human { background: color-mix(in srgb, var(--human) 14%, transparent); border-color: var(--human); }
+
+  .graph__scroll {
+    overflow-x: auto;
+    padding: var(--space-4);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .graph__scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
+
+  .edge { fill: none; stroke: var(--text-faint); stroke-width: 1.4; stroke-linejoin: round; }
+  .edge--alt { stroke-dasharray: 4 4; }
+  .arrow { fill: var(--text-faint); }
+  .edge__label { fill: var(--text-muted); font: 500 10px var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+
+  .terminal circle { fill: var(--surface); stroke: var(--text-faint); stroke-width: 1.4; }
+  .terminal path, .terminal rect { fill: var(--text-faint); }
+  .terminal text { fill: var(--text-faint); font: 500 10px var(--font-mono); text-anchor: middle; }
+
+  .node__base { fill: var(--surface); }
+  .node__box { fill: var(--surface-2); stroke: var(--border-strong); }
+  .node--llm .node__box { fill: var(--accent-soft); stroke: var(--accent); }
+  .node--human .node__box { fill: color-mix(in srgb, var(--human) 14%, transparent); stroke: var(--human); }
+  .node__glow { fill: color-mix(in srgb, var(--glow-color) 22%, transparent); stroke: var(--glow-color); stroke-width: 2.5; opacity: 0; }
+  .node { --glow-color: var(--accent); }
+  .node--human { --glow-color: var(--human); }
+  .node__label { fill: var(--text); font: 600 11.5px var(--font-mono); }
+  .node__sub { fill: var(--text-muted); font: 400 10px var(--font-mono); }
+
+  .pulse { display: none; fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { display: inline; animation: cdc-pulse var(--run) linear infinite; }
+    .node__glow { animation: var(--run) linear infinite; }
+  }
+
+  .graph__text { margin-top: var(--space-3); font-size: var(--step--1); color: var(--text-muted); }
+  .graph__text summary { cursor: pointer; font-size: var(--step--2); color: var(--text-faint); }
+  .graph__text summary:hover { color: var(--text); }
+  .graph__text ul { margin-top: var(--space-2); padding-left: 1.1rem; columns: 2 16rem; }
+
+  .graph__notes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-6) var(--space-8);
+    margin-top: var(--space-8); padding: 0;
+    list-style: none;
+  }
+  .graph__notes h3 { font-size: var(--step-0); font-weight: 600; letter-spacing: -0.01em; }
+  .graph__notes p { margin-top: var(--space-1); font-size: var(--step--1); color: var(--text-muted); }
+</style>

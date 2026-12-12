@@ -134,6 +134,7 @@
     "read": "Read case study",
     "summary": "Summary",
     "architecture": "Architecture",
+    "graph": "Agent graph",
     "architectureDesc": "Architecture diagram",
     "stack": "Stack",
     "highlights": "Key results & design decisions",

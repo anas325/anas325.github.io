@@ -22,6 +22,7 @@ featured: true
 stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Chroma, Streamlit, Quarto, JSONL]
 layers: [models, dashboard]
 architecture: cdc
+graph: cdc
 highlights:
   - title: Measured, not eyeballed
     body: Gap detection is scored against annotated ground truth with precision and recall, so prompt and graph changes are compared on numbers rather than impressions.
@@ -43,26 +44,26 @@ replay:
   metrics:
     - { value: "~70%", label: "F1 on gap detection" }
     - { value: "10", label: "annotated specs in the benchmark" }
-    - { value: "3 + 1", label: "agents plus a human in the loop" }
+    - { value: "5 + 1", label: "LLM agents plus a human in the loop" }
   nodes:
-    - { id: load, label: "Section" }
+    - { id: orch, label: "Orchestrator" }
     - { id: finder, label: "Gap finder" }
     - { id: filler, label: "Gap filler" }
     - { id: human, label: "Stakeholder" }
     - { id: critic, label: "Critic" }
     - { id: export, label: "Export" }
   steps:
-    - { node: load, text: "Section 3 · Functional requirements loaded (12 requirements)" }
+    - { node: orch, text: "Next up: section 3, Functional requirements" }
     - { node: finder, text: "Gap · missing: no requirement says how users reset a password" }
     - { node: finder, text: "Gap · ambiguous: “the app must be fast” has no response-time target" }
     - { node: finder, text: "Gap · contradiction: §3.4 allows guest checkout, §5.1 requires an account" }
-    - { node: filler, text: "Resolved from annex B (security policy): reset by e-mail link, valid 30 min" }
-    - { node: filler, text: "No source for a response time → question drafted for the stakeholder" }
+    - { node: filler, text: "Password reset found in annex B (security policy): e-mail link, valid 30 min" }
+    - { node: filler, text: "No source for the other two → 2 questions sent, the run pauses" }
     - { node: human, text: "“95% of screens under 2 s on a 4G connection.”" }
-    - { node: critic, text: "Checked against accepted answers: consistent with §2 (mobile-first) ✓" }
-    - { node: filler, text: "Contradiction → question: keep guest checkout or require an account?" }
     - { node: human, text: "“Guest checkout stays; creating an account is optional.”" }
-    - { node: critic, text: "§5.1 updated, no conflict left in section 3 ✓" }
-    - { node: export, text: "Section complete → exported to Word; QA report lists 1 assumption, 0 open points" }
+    - { node: critic, text: "New content checked against what was already accepted: no conflict ✓" }
+    - { node: orch, text: "New answers came in → back to the gap finder" }
+    - { node: finder, text: "3 gaps closed, nothing important left open: section 3 complete ✓" }
+    - { node: export, text: "Once every section is complete → Word document and QA report" }
 screenshot: null
 ---

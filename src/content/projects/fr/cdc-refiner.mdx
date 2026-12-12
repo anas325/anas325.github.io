@@ -23,6 +23,7 @@ featured: true
 stack: [Python, LangGraph, Ollama, gpt-oss:20b, RAG, Chroma, Streamlit, Quarto, JSONL]
 layers: [models, dashboard]
 architecture: cdc
+graph: cdc
 highlights:
   - title: Mesuré, pas jugé à l’œil
     body: La détection des lacunes est évaluée en précision et rappel sur une vérité terrain annotée ; chaque modification de prompt ou de graphe se compare sur des chiffres, pas sur des impressions.
@@ -44,26 +45,26 @@ replay:
   metrics:
     - { value: "~70 %", label: "de F1 en détection de manques" }
     - { value: "10", label: "cahiers des charges annotés" }
-    - { value: "3 + 1", label: "agents et un humain dans la boucle" }
+    - { value: "5 + 1", label: "agents LLM et un humain dans la boucle" }
   nodes:
-    - { id: load, label: "Section" }
+    - { id: orch, label: "Orchestrateur" }
     - { id: finder, label: "Détecteur" }
     - { id: filler, label: "Complétion" }
     - { id: human, label: "Partie prenante" }
     - { id: critic, label: "Critique" }
     - { id: export, label: "Export" }
   steps:
-    - { node: load, text: "Section 3 · Exigences fonctionnelles chargées (12 exigences)" }
+    - { node: orch, text: "À traiter : section 3, Exigences fonctionnelles" }
     - { node: finder, text: "Manque : aucune exigence ne dit comment réinitialiser un mot de passe" }
     - { node: finder, text: "Ambiguïté : « l’application doit être rapide » sans temps de réponse cible" }
     - { node: finder, text: "Contradiction : le §3.4 autorise l’achat sans compte, le §5.1 exige un compte" }
-    - { node: filler, text: "Résolu depuis l’annexe B (politique de sécurité) : lien par e-mail, valable 30 min" }
-    - { node: filler, text: "Aucune source pour le temps de réponse → question rédigée pour la partie prenante" }
+    - { node: filler, text: "Mot de passe : réponse trouvée dans l’annexe B (sécurité), lien par e-mail valable 30 min" }
+    - { node: filler, text: "Aucune source pour les deux autres → 2 questions envoyées, l’exécution attend" }
     - { node: human, text: "« 95 % des écrans en moins de 2 s en 4G. »" }
-    - { node: critic, text: "Vérifié face aux réponses acceptées : cohérent avec le §2 (mobile d’abord) ✓" }
-    - { node: filler, text: "Contradiction → question : garder l’achat sans compte ou exiger un compte ?" }
     - { node: human, text: "« L’achat sans compte reste ; la création de compte est facultative. »" }
-    - { node: critic, text: "§5.1 mis à jour, plus aucun conflit dans la section 3 ✓" }
-    - { node: export, text: "Section complète → export Word ; le rapport QA liste 1 hypothèse, 0 point ouvert" }
+    - { node: critic, text: "Nouveaux éléments vérifiés face à ce qui était déjà accepté : aucun conflit ✓" }
+    - { node: orch, text: "De nouvelles réponses sont arrivées → retour au détecteur" }
+    - { node: finder, text: "3 lacunes fermées, plus rien d’important ouvert : section 3 complète ✓" }
+    - { node: export, text: "Une fois toutes les sections complètes → document Word et rapport QA" }
 screenshot: null
 ---
