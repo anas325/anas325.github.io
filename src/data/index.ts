@@ -35,6 +35,8 @@ export interface ExperienceItem {
   start: string | null;
   end: string | null;
   tags: string[];
+  /** Slug of the project page this entry links to, if any */
+  project: string | null;
   /** null bullets are hidden */
   bullets: (string | null)[];
 }
@@ -48,6 +50,7 @@ type RawExperience = {
   start: string | null;
   end: string | null;
   tags: string[];
+  project?: string;
   bullets: Record<Lang, (string | null)[]>;
 };
 
@@ -61,6 +64,7 @@ export const getExperience = (lang: Lang): ExperienceItem[] =>
     start: item.start,
     end: item.end,
     tags: item.tags,
+    project: item.project ?? null,
     bullets: item.bullets[lang],
   }));
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Experience timeline, newest first. `bullets` are per language; null entries are hidden. Dates are ISO (YYYY-MM); null means unknown.",
+  "_comment": "Experience timeline, newest first. `bullets` are per language; null entries are hidden. `project` (optional) links to a project page by slug. Dates are ISO (YYYY-MM); null means unknown.",
   "items": [
     {
       "id": "danone",
@@ -9,17 +9,20 @@
       "location": { "en": "Casablanca · Hybrid", "fr": "Casablanca · Hybride" },
       "start": "2026-07",
       "end": "2026-09",
+      "project": "cdc-refiner",
       "tags": [],
       "bullets": {
         "en": [
-          "Built a fleet-compliance audit pipeline on truck photos (licence-plate extraction + side underrun-bar detection). Benchmarked vision-language models (Gemma, MiniCPM-V) against a YOLO + EasyOCR pipeline, which won at 87% plate accuracy, with rapidfuzz fuzzy matching.",
-          "Built a LangGraph multi-agent system that refines specification documents (cahiers des charges): gap detection, RAG-based resolution and human-in-the-loop questions, backed by an eval harness (annotated ground truth, simulated stakeholder) and four test layers.",
-          "Designed a star-schema Power BI model for milk collection (volumes, quality, producer payments, loans), with YTD, fortnightly and rolling-average DAX measures and event bands built in Deneb/Vega-Lite."
+          "Built CDC Refiner, a LangGraph multi-agent system that improves specification documents (cahiers des charges) before development starts: it finds missing, ambiguous or contradictory requirements, section by section.",
+          "Gaps are first resolved from the document's annexes (RAG on Chroma), otherwise sent as targeted questions to a person in a Streamlit UI. A critic checks every new answer, and the refined spec is exported to Word with a QA report.",
+          "Measured it on a benchmark of 10 annotated specs (~70% F1 on gap detection), with a simulated stakeholder to test the human loop and four test layers. Runs on open-weight models through Ollama.",
+          "Also: a fleet-compliance audit on truck photos (YOLO + EasyOCR, 87% plate accuracy, ahead of vision-language models) and a star-schema Power BI model for milk collection."
         ],
         "fr": [
-          "Pipeline d'audit de conformité de la flotte à partir de photos de camions (extraction des plaques + détection des barres anti-encastrement latérales). Benchmark de modèles vision-langage (Gemma, MiniCPM-V) face à un pipeline YOLO + EasyOCR, retenu avec 87 % de précision sur les plaques, et rapprochement flou via rapidfuzz.",
-          "Système multi-agents LangGraph pour affiner des cahiers des charges : détection de lacunes, résolution par RAG et questions aux parties prenantes (human-in-the-loop), avec un harnais d'évaluation (vérité terrain annotée, parties prenantes simulées) et quatre niveaux de tests.",
-          "Modèle Power BI en étoile pour le suivi de la collecte laitière (volumes, qualité, recettes producteurs, prêts), avec mesures DAX (cumul annuel, quinzaines, moyennes glissantes) et bandes d'événements en Deneb/Vega-Lite."
+          "Conception de CDC Refiner, un système multi-agents LangGraph qui améliore les cahiers des charges avant le développement : il repère, section par section, les exigences manquantes, ambiguës ou contradictoires.",
+          "Les lacunes sont d'abord comblées à partir des annexes du document (RAG sur Chroma), sinon transformées en questions ciblées posées à une personne dans une interface Streamlit. Un agent critique vérifie chaque nouvelle réponse, puis le document affiné est exporté vers Word avec un rapport QA.",
+          "Évaluation sur un benchmark de 10 cahiers des charges annotés (~70 % de F1 en détection de lacunes), avec une partie prenante simulée pour tester la boucle humaine et quatre niveaux de tests. Fonctionne avec des modèles open-weight via Ollama.",
+          "Également : un audit de conformité de la flotte à partir de photos de camions (YOLO + EasyOCR, 87 % de précision sur les plaques, devant les modèles vision-langage) et un modèle Power BI en étoile pour la collecte laitière."
         ]
       }
     },

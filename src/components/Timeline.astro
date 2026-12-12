@@ -1,10 +1,18 @@
 ---
 import { getExperience } from '@/data';
+import { getProjects } from '@/lib/content';
 import { useTranslations, type Lang } from '@/i18n/utils';
 
 const { lang } = Astro.props as { lang: Lang };
 const t = useTranslations(lang);
 const items = getExperience(lang);
+const projects = new Map((await getProjects(lang)).map((p) => [p.slug, p]));
+const projectFor = (slug: string | null) => {
+  if (!slug) return undefined;
+  const project = projects.get(slug);
+  if (!project) throw new Error(`experience.json links to unknown project "${slug}" (${lang}).`);
+  return project;
+};
 
 const fmt = (iso: string | null) => {
   if (!iso) return null;
@@ -22,7 +30,9 @@ const range = (s: string | null, e: string | null) => {
 ---
 
 <ol class="timeline">
-  {items.map((item) => (
+  {items.map((item) => {
+    const project = projectFor(item.project);
+    return (
     <li class={`tl tl--${item.kind}`}>
       <div class="tl__when mono">
         <span class="tl__range">
@@ -42,9 +52,11 @@ const range = (s: string | null, e: string | null) => {
         <ul class="tl__bullets">
           {item.bullets.filter((b) => b !== null).map((b) => <li>{b}</li>)}
         </ul>
+        {project && <a class="tl__link mono" href={project.href}>{project.data.title} · {t.projects.read} →</a>}
       </div>
     </li>
-  ))}
+    );
+  })}
 </ol>
 
 <style>
@@ -95,6 +107,8 @@ const range = (s: string | null, e: string | null) => {
   .tl__bullets { margin-top: var(--space-3); padding-left: 1.1rem; color: var(--text-muted); font-size: var(--step--1); }
   .tl__bullets li + li { margin-top: var(--space-2); }
   .tl__bullets li::marker { color: var(--text-faint); }
+  .tl__link { display: inline-block; margin-top: var(--space-4); font-size: var(--step--1); text-decoration: none; }
+  .tl__link:hover { text-decoration: underline; }
 
   @media (max-width: 40rem) {
     .tl { grid-template-columns: 1.25rem 1fr; gap: 0 var(--space-3); }
