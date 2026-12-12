@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import RadarScope from '@/components/RadarScope.astro';
 import { useTranslations } from '@/i18n/utils';
 
 // GitHub Pages serves this file for every unknown path. English by default,
@@ -10,6 +11,7 @@ const fr = useTranslations('fr');
 
 <Base lang="en" title={`${t.meta.notFoundTitle} — ${t.meta.siteTitle}`} description={t.notFound.body} noindex alternates={{ en: '/en/', fr: '/fr/' }}>
   <div class="container nf">
+    <div>
     <p class="label mono">HTTP 404</p>
     <h1>{t.notFound.title}</h1>
     <p>{t.notFound.body}</p>
@@ -18,11 +20,22 @@ const fr = useTranslations('fr');
       <a class="btn btn--primary" href="/en/">{t.notFound.home}</a>
       <a class="btn" href="/fr/" lang="fr">{fr.notFound.home}</a>
     </div>
+    </div>
+    <RadarScope blips={[{ x: 62, y: 30, label: '404' }]} />
   </div>
 </Base>
 
 <style>
-  .nf { padding-block: var(--space-24); max-width: 44rem; }
+  .nf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: var(--space-24);
+  }
+  @media (max-width: 52rem) {
+    .nf { grid-template-columns: 1fr; padding-block: var(--space-12); }
+  }
   h1 { margin-block: var(--space-4); }
   p { color: var(--text-muted); }
   .fr { margin-top: var(--space-2); }

@@ -157,6 +157,11 @@
     "replayTitle": "Replay of a run",
     "replayPlay": "Play",
     "replayAgain": "Replay",
+    "scanPrice": "Price",
+    "scanNews": "News",
+    "scanPositive": "positive",
+    "scanNegative": "negative",
+    "scanNeutral": "neutral",
     "replayTrace": "trace · illustrative run"
   },
   "experience": {

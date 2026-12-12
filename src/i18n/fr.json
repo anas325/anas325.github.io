@@ -157,6 +157,11 @@
     "replayTitle": "Déroulé d’une exécution",
     "replayPlay": "Lancer",
     "replayAgain": "Rejouer",
+    "scanPrice": "Cours",
+    "scanNews": "Actualité",
+    "scanPositive": "positif",
+    "scanNegative": "négatif",
+    "scanNeutral": "neutre",
     "replayTrace": "trace · exécution illustrative"
   },
   "experience": {

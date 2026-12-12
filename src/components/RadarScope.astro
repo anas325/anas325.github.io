@@ -1,0 +1,80 @@
+---
+/**
+ * Decorative radar: a rotating sweep that lights each blip as it passes.
+ * Positions are percentages; keep them within ~45% of the centre (50, 50)
+ * so the rim doesn't clip them. Static with reduced motion.
+ */
+export interface Props {
+  blips: { x: number; y: number; label?: string }[];
+}
+const { blips } = Astro.props;
+const PERIOD = 4; // seconds per turn
+
+// Clockwise angle from 12 o'clock -> when the sweep reaches the blip. Negative
+// delays put every blip in phase from the first frame.
+const delay = (x: number, y: number) => {
+  const turn = (Math.atan2(x - 50, 50 - y) / (2 * Math.PI) + 1) % 1;
+  return `${((turn - 1) * PERIOD).toFixed(2)}s`;
+};
+---
+
+<div class="radar" aria-hidden="true" style={`--period:${PERIOD}s`}>
+  <div class="radar__sweep"></div>
+  {blips.map(({ x, y, label }) => (
+    <span class="radar__blip" style={`left:${x}%;top:${y}%;animation-delay:${delay(x, y)}`}>
+      {label && <span class="radar__label mono">{label}</span>}
+    </span>
+  ))}
+</div>
+
+<style>
+  .radar {
+    position: relative;
+    aspect-ratio: 1;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 20rem);
+    border-radius: 50%;
+    border: var(--rule) solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background:
+      radial-gradient(circle, transparent 0 32%, color-mix(in srgb, var(--accent) 18%, transparent) 32.4% 32.8%, transparent 33.2% 65%, color-mix(in srgb, var(--accent) 18%, transparent) 65.4% 65.8%, transparent 66.2%),
+      linear-gradient(transparent calc(50% - 0.5px), color-mix(in srgb, var(--accent) 15%, transparent) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--accent) 15%, transparent) 50%, transparent calc(50% + 0.5px));
+    overflow: hidden;
+  }
+  /* Bright edge leads (clockwise), trail fades behind it */
+  .radar__sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 75%, color-mix(in srgb, var(--accent) 35%, transparent));
+  }
+  .radar__blip {
+    position: absolute;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin: -0.1875rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    opacity: 0.8;
+  }
+  .radar__label {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .radar__sweep { animation: radar-sweep var(--period) linear infinite; }
+    .radar__blip { animation: radar-blip var(--period) ease-out infinite; }
+  }
+  @keyframes radar-sweep { to { transform: rotate(360deg); } }
+  @keyframes radar-blip {
+    0% { opacity: 1; }
+    70%, 100% { opacity: 0.2; }
+  }
+</style>

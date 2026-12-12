@@ -9,6 +9,7 @@
  * - not embeddable (server still sends X-Frame-Options: deny): the primary
  *   button opens the dashboard in a new tab instead.
  */
+import RadarScope from './RadarScope.astro';
 import ShowcaseIntro from './ShowcaseIntro.astro';
 import { useTranslations, type Lang } from '@/i18n/utils';
 
@@ -21,11 +22,11 @@ export interface Props {
 const { lang, url, embeddable, metrics } = Astro.props;
 const t = useTranslations(lang);
 
-// Fixed pseudo-random blips so the build output is stable.
+// Fixed positions so the build output is stable.
 const blips = [
   [18, 32], [27, 61], [36, 24], [44, 70], [52, 41], [61, 18], [66, 58], [74, 33], [81, 66], [88, 46],
-  [12, 52], [57, 80], [31, 44], [70, 12], [92, 22],
-];
+  [12, 52], [57, 80], [31, 44], [70, 12], [84, 24],
+].map(([x, y]) => ({ x, y }));
 ---
 
 <section class="live showcase panel" aria-labelledby="live-title" data-live data-url={url}>
@@ -46,12 +47,7 @@ const blips = [
     </ShowcaseIntro>
 
     <div class="showcase__side" aria-hidden="true">
-      <div class="live__scope">
-        <div class="live__sweep"></div>
-        {blips.map(([x, y], i) => (
-          <span class="live__blip" style={`left:${x}%;top:${y}%;animation-delay:${(i * 0.37) % 4}s`}></span>
-        ))}
-      </div>
+      <RadarScope blips={blips} />
     </div>
   </div>
 
@@ -67,49 +63,6 @@ const blips = [
 </section>
 
 <style>
-  /* Sonar scope */
-  .live__scope {
-    position: relative;
-    aspect-ratio: 1;
-    max-height: 20rem;
-    justify-self: center;
-    align-self: center;
-    width: min(100%, 20rem);
-    border-radius: 50%;
-    border: var(--rule) solid color-mix(in srgb, var(--accent) 35%, transparent);
-    background:
-      radial-gradient(circle, transparent 0 32%, color-mix(in srgb, var(--accent) 18%, transparent) 32.4% 32.8%, transparent 33.2% 65%, color-mix(in srgb, var(--accent) 18%, transparent) 65.4% 65.8%, transparent 66.2%),
-      linear-gradient(transparent calc(50% - 0.5px), color-mix(in srgb, var(--accent) 15%, transparent) 50%, transparent calc(50% + 0.5px)),
-      linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--accent) 15%, transparent) 50%, transparent calc(50% + 0.5px));
-    overflow: hidden;
-  }
-  .live__sweep {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 35%, transparent), transparent 25%);
-  }
-  .live__blip {
-    position: absolute;
-    width: 0.375rem;
-    height: 0.375rem;
-    margin: -0.1875rem;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-    opacity: 0.8;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .live__sweep { animation: live-sweep 4s linear infinite; }
-    .live__blip { animation: live-blip 4s ease-out infinite; }
-  }
-  @keyframes live-sweep { to { transform: rotate(360deg); } }
-  @keyframes live-blip {
-    0%, 100% { opacity: 0.25; }
-    10% { opacity: 1; }
-  }
-
   /* Loaded state */
   .live__frame { display: flex; flex-direction: column; }
   .live__frame[hidden] { display: none; }

@@ -1,0 +1,127 @@
+---
+/**
+ * Decorative chart for BVC Financial Intelligence: a scan line crosses a price
+ * curve and lights each news item, with its link to the price, as it passes.
+ * The curve is invented; the panel caption says so. Static with reduced motion.
+ */
+import { useTranslations, type Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang).projects;
+const PERIOD = 6; // seconds per pass
+const W = 400;
+const NEWS_Y = 200;
+
+const price: [number, number][] = [
+  [0, 128], [20, 122], [40, 127], [60, 124], [78, 98], [95, 92], [115, 98], [140, 94], [158, 124], [178, 131], [198, 126],
+  [215, 128], [235, 96], [255, 84], [272, 88], [290, 83], [310, 86], [328, 81], [345, 83], [365, 56], [385, 50], [400, 53],
+];
+const news = [
+  { x: 60, tone: 'up' },
+  { x: 140, tone: 'down' },
+  { x: 215, tone: 'up' },
+  { x: 290, tone: 'flat' },
+  { x: 345, tone: 'up' },
+] as const;
+
+const line = price.map(([x, y]) => `${x},${y}`).join(' ');
+const priceAt = (x: number) => price.find(([px]) => px === x)![1];
+// Shape as well as color carries the sentiment.
+const glyph = { up: 'M0 -6 L6 5 L-6 5 Z', down: 'M0 6 L6 -5 L-6 -5 Z', flat: 'M-5 -5 H5 V5 H-5 Z' };
+const legend = [
+  ['up', t.scanPositive],
+  ['down', t.scanNegative],
+  ['flat', t.scanNeutral],
+] as const;
+---
+
+<div class="scan" aria-hidden="true" style={`--period:${PERIOD}s`}>
+  <svg viewBox={`0 0 ${W} 225`}>
+    <defs>
+      <linearGradient id="scan-trail">
+        <stop offset="0" stop-color="var(--accent)" stop-opacity="0" />
+        <stop offset="1" stop-color="var(--accent)" stop-opacity="0.3" />
+      </linearGradient>
+      <linearGradient id="scan-area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--accent)" stop-opacity="0.18" />
+        <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    {[45, 85, 125, 165].map((y) => <line class="scan__rule" x1="0" x2={W} y1={y} y2={y} />)}
+    <line class="scan__rule scan__rule--news" x1="0" x2={W} y1={NEWS_Y} y2={NEWS_Y} />
+    <text class="scan__lane" x="8" y="24">{t.scanPrice}</text>
+    <text class="scan__lane" x="8" y={NEWS_Y - 14}>{t.scanNews}</text>
+
+    <polygon points={`0,165 ${line} ${W},165`} fill="url(#scan-area)" />
+    <polyline class="scan__price" points={line} />
+
+    <g class="scan__beam">
+      <rect x="-90" y="0" width="90" height="225" fill="url(#scan-trail)" />
+      <line x1="0" x2="0" y1="0" y2="225" />
+    </g>
+
+    {news.map(({ x, tone }) => (
+      <g class={`scan__item scan__item--${tone}`} style={`animation-delay:${((x / W - 1) * PERIOD).toFixed(2)}s`}>
+        <line x1={x} x2={x} y1={priceAt(x) + 5} y2={NEWS_Y - 9} />
+        <circle cx={x} cy={priceAt(x)} r="4" />
+        <path d={glyph[tone]} transform={`translate(${x} ${NEWS_Y})`} />
+      </g>
+    ))}
+  </svg>
+
+  <ul class="scan__legend mono">
+    {legend.map(([tone, text]) => (
+      <li class={`scan__key--${tone}`}><svg viewBox="-7 -7 14 14"><path d={glyph[tone]} /></svg>{text}</li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .scan { --up: #22c55e; --down: #f472b6; --flat: var(--text-faint); width: 100%; }
+  :global([data-theme='light']) .scan { --up: #15803d; --down: #be185d; }
+  .scan > svg {
+    display: block;
+    width: 100%;
+    border: var(--rule) solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .scan__rule { stroke: var(--accent); stroke-opacity: 0.12; }
+  .scan__rule--news { stroke-opacity: 0.3; }
+  .scan__lane { font: 500 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--text-faint); }
+  .scan__price { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .scan__beam { display: none; }
+  .scan__beam line { stroke: var(--accent); stroke-width: 1.5; }
+
+  .scan__item--up { --tone: var(--up); }
+  .scan__item--down { --tone: var(--down); }
+  .scan__item--flat { --tone: var(--flat); }
+  .scan__item line { stroke: var(--tone); stroke-dasharray: 3 4; }
+  .scan__item circle, .scan__item path { fill: var(--tone); }
+
+  .scan__legend {
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3); padding: 0;
+    list-style: none;
+    font-size: var(--step--2);
+    color: var(--text-muted);
+  }
+  .scan__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .scan__legend svg { width: 0.75rem; height: 0.75rem; }
+  .scan__key--up path { fill: var(--up); }
+  .scan__key--down path { fill: var(--down); }
+  .scan__key--flat path { fill: var(--flat); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scan__beam { display: inline; animation: scan-pass var(--period) linear infinite; }
+    .scan__item { animation: scan-item var(--period) ease-out infinite; }
+  }
+  @keyframes scan-pass { to { transform: translateX(400px); } }
+  @keyframes scan-item {
+    0% { opacity: 1; }
+    60%, 100% { opacity: 0.3; }
+  }
+</style>

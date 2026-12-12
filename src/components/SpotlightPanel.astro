@@ -1,0 +1,28 @@
+---
+/**
+ * Showcase panel for a project with nothing to try or replay: headline figures
+ * next to a decorative animation. No LIVE or REPLAY badge, on purpose.
+ */
+import NewsPriceScan from './NewsPriceScan.astro';
+import ShowcaseIntro from './ShowcaseIntro.astro';
+import type { Lang } from '@/i18n/utils';
+
+export interface Props {
+  lang: Lang;
+  visual: 'news-prices';
+  title: string;
+  description: string;
+  caption: string;
+  metrics: { value: string; label: string }[];
+}
+const { lang, visual, title, description, caption, metrics } = Astro.props;
+---
+
+<section class="showcase panel" aria-labelledby="spotlight-title">
+  <div class="showcase__grid">
+    <ShowcaseIntro title={title} titleId="spotlight-title" description={description} metrics={metrics} caption={caption} />
+    <div class="showcase__side">
+      {visual === 'news-prices' && <NewsPriceScan lang={lang} />}
+    </div>
+  </div>
+</section>

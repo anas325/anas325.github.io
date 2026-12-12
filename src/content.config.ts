@@ -80,6 +80,20 @@ const projects = defineCollection({
       })
       .nullable()
       .default(null),
+    /**
+     * Headline figures next to a decorative animation, for projects with
+     * neither `live` nor `replay`. `caption` says the visual is not real data.
+     */
+    spotlight: z
+      .object({
+        visual: z.enum(['news-prices']),
+        title: z.string(),
+        description: z.string(),
+        caption: z.string(),
+        metrics,
+      })
+      .nullable()
+      .default(null),
     screenshot: z.string().nullable().default(null),
     screenshotAlt: z.string().optional(),
   }),

@@ -5,6 +5,7 @@ import ArchDiagram from '@/components/ArchDiagram.astro';
 import LiveDashboard from '@/components/LiveDashboard.astro';
 import AgentTryIt from '@/components/AgentTryIt.astro';
 import ReplayPanel from '@/components/ReplayPanel.astro';
+import SpotlightPanel from '@/components/SpotlightPanel.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
 import { AGENT_URL } from '@/lib/agent-config';
 import { localePath, useTranslations, type Lang } from '@/i18n/utils';
@@ -64,6 +65,11 @@ const next = all[(idx + 1) % all.length];
     {!data.live && data.replay && (
       <div class="live-wrap">
         <ReplayPanel lang={lang} {...data.replay} />
+      </div>
+    )}
+    {!data.live && !data.replay && data.spotlight && (
+      <div class="live-wrap">
+        <SpotlightPanel lang={lang} {...data.spotlight} />
       </div>
     )}
 

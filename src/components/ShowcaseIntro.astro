@@ -4,8 +4,9 @@
  * description, headline figures and a slot for actions.
  */
 export interface Props {
-  kind: 'live' | 'replay';
-  badge: string;
+  /** Both omitted when there is nothing live or replayed to label. */
+  kind?: 'live' | 'replay';
+  badge?: string;
   title: string;
   titleId: string;
   description: string;
@@ -16,10 +17,12 @@ const { kind, badge, title, titleId, description, metrics = [], caption } = Astr
 ---
 
 <div class="intro">
-  <p class:list={['status-badge', `status-badge--${kind}`]}>
-    <span class="status-badge__dot" aria-hidden="true"></span>
-    <span class="status-badge__tag">{badge}</span>
-  </p>
+  {kind && badge && (
+    <p class:list={['status-badge', `status-badge--${kind}`]}>
+      <span class="status-badge__dot" aria-hidden="true"></span>
+      <span class="status-badge__tag">{badge}</span>
+    </p>
+  )}
   <h2 id={titleId} class="intro__title">{title}</h2>
   <p class="intro__desc">{description}</p>
 
