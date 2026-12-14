@@ -7,6 +7,7 @@
  */
 import site from './site.json';
 import kpis from './kpis.json';
+import certifications from './certifications.json';
 import experience from './experience.json';
 import github from './github.json';
 import type { Lang } from '@/i18n/utils';
@@ -25,6 +26,15 @@ export interface Kpi {
   suffix: string;
 }
 export const getKpis = (): Kpi[] => kpis.items as Kpi[];
+
+export interface Certification {
+  vendor: 'microsoft' | 'oracle' | 'nvidia';
+  /** Short text shown on the chip */
+  label: string;
+  /** Full title */
+  name: string;
+}
+export const getCertifications = (): Certification[] => certifications.items as Certification[];
 
 export interface ExperienceItem {
   id: string;

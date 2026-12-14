@@ -93,22 +93,6 @@ hr { border: 0; border-top: var(--rule) solid var(--border); }
   line-height: 0.9;
 }
 
-/* Pill badge (Dovetail-style), used above headlines */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.35rem 0.75rem 0.35rem 0.6rem;
-  border: var(--rule) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
 /* Monospace label — used for section indices, metadata, KPI captions */
 .label {
   font-family: var(--font-mono);

@@ -19,7 +19,6 @@
 ## Certifications
 - NVIDIA Deep Learning Institute: Applications of AI for Anomaly Detection.
 - Oracle Analytics Cloud Professional.
-- Microsoft Certified: Azure Data Fundamentals (DP-900).
 - Microsoft AI & ML Engineering Professional Certificate (Coursera, December 2026).
 - Currently preparing the OCI Data Science certification (not obtained yet).
 

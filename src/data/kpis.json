@@ -3,7 +3,7 @@
   "items": [
     { "id": "projects", "value": "8+", "suffix": "" },
     { "id": "technologies", "value": "25+", "suffix": "" },
-    { "id": "certifications", "value": 4, "suffix": "" },
+    { "id": "certifications", "value": 3, "suffix": "" },
     { "id": "years", "value": "4+", "suffix": "" }
   ]
 }
