@@ -19,8 +19,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      // Skip the root redirect and the 404 page
-      filter: (page) => page !== 'https://anas325.github.io/' && !page.includes('/404'),
+      // Skip the 404 page (the root is now a real language-picker landing page)
+      filter: (page) => !page.includes('/404'),
       i18n: {
         defaultLocale: 'en',
         locales: { en: 'en', fr: 'fr' },

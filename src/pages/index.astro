@@ -1,20 +1,46 @@
 ---
-// Root: redirect to the default locale. Static hosting has no server
-// redirects, so this is a meta refresh with a canonical link and a fallback link.
-const target = '/en/';
+// Root: a real, indexable bilingual landing page. Static hosting has no
+// Accept-Language redirects, and Google advises against auto-redirecting between
+// language versions, so visitors choose a language here; hreflang ties the pair together.
+import BaseHead from '@/components/BaseHead.astro';
+import { useTranslations } from '@/i18n/utils';
+
+const en = useTranslations('en');
+const fr = useTranslations('fr');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Anas Wardi</title>
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href={new URL(target, Astro.site)} />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <BaseHead
+      lang="en"
+      title={en.meta.siteTitle}
+      description={en.meta.siteDescription}
+      alternates={{ en: '/en/', fr: '/fr/' }}
+    />
   </head>
   <body>
-    <p><a href={target}>Continue to anas325.github.io/en/</a></p>
+    <main class="container landing" id="main">
+      <p class="label mono">anas325.github.io</p>
+      <h1>Anas Wardi</h1>
+      <p class="lead">{en.hero.pitch.replace(/\*/g, '')}</p>
+      <p class="lead" lang="fr">{fr.hero.pitch.replace(/\*/g, '')}</p>
+      <div class="ctas">
+        <a class="btn btn--primary" href="/en/" hreflang="en">English</a>
+        <a class="btn" href="/fr/" hreflang="fr" lang="fr">Français</a>
+      </div>
+    </main>
   </body>
 </html>
+
+<style>
+  .landing {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  .lead { color: var(--text-muted); max-width: 40rem; margin: 0; }
+  .ctas { display: flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
+</style>
