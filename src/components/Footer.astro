@@ -8,9 +8,29 @@ const t = useTranslations(lang);
 const site = getSite();
 const hasPosts = (await getPosts()).length > 0;
 const year = new Date().getFullYear();
+
+// Real build-time facts only: short commit hash and build date (UTC).
+let build = (process.env.GITHUB_SHA ?? '').slice(0, 7);
+if (!build) {
+  try {
+    const { execSync } = await import('node:child_process');
+    build = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    build = 'local';
+  }
+}
+const deployed = new Date().toISOString().slice(0, 10);
+const tm = t.footer.telemetry;
 ---
 
 <footer class="site-footer">
+  <div class="container telemetry mono" aria-label="Telemetry">
+    <span class="telemetry__status"><span class="dot" aria-hidden="true"></span>{t.hero.badge}</span>
+    <span>{tm.build} {build}</span>
+    <span>{tm.deployed} <time datetime={deployed}>{deployed}</time></span>
+    <span>{tm.local} <time id="casa-time" data-tz="Africa/Casablanca">--:--</time></span>
+    <span class="ar-name" lang="ar" dir="rtl" role="img" aria-label={tm.nameAr}>أنس وردي</span>
+  </div>
   <div class="container foot">
     <p class="mono">© {year} {site.name}</p>
     <p>{CF_ANALYTICS_TOKEN ? t.footer.builtAnalytics : t.footer.built}</p>
@@ -23,7 +43,33 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
+<script>
+  const el = document.getElementById('casa-time');
+  if (el) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
+    const tick = () => { el.textContent = fmt.format(new Date()); };
+    tick();
+    setInterval(tick, 30_000);
+  }
+</script>
+
 <style>
+  .telemetry {
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); align-items: center;
+    padding-bottom: var(--space-4); margin-bottom: var(--space-4);
+    border-bottom: 1px dashed var(--border-strong);
+    font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-label);
+  }
+  .telemetry__status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .ar-name { margin-left: auto; font-size: var(--step-0); text-transform: none; letter-spacing: 0; color: var(--text-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot { animation: tele-pulse 2.4s var(--ease) infinite; }
+    @keyframes tele-pulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+      70%, 100% { box-shadow: 0 0 0 7px transparent; }
+    }
+  }
   .site-footer {
     margin-top: var(--section-gap);
     border-top: var(--rule) solid var(--border);

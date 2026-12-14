@@ -163,7 +163,13 @@
     "scanPositive": "positive",
     "scanNegative": "negative",
     "scanNeutral": "neutral",
-    "replayTrace": "trace · illustrative run"
+    "replayTrace": "trace · illustrative run",
+    "spec": "Spec sheet",
+    "specContext": "Context",
+    "specYear": "Year",
+    "specStack": "Technologies",
+    "specLayers": "Pipeline layers",
+    "fig": "FIG."
   },
   "experience": {
     "label": "02",
@@ -198,7 +204,13 @@
   "footer": {
     "built": "Built with Astro. Static, no tracking.",
     "source": "Source",
-    "builtAnalytics": "Built with Astro. Static, cookie-free analytics."
+    "builtAnalytics": "Built with Astro. Static, cookie-free analytics.",
+    "telemetry": {
+      "build": "build",
+      "deployed": "deployed",
+      "local": "Casablanca",
+      "nameAr": "Anas Wardi in Arabic"
+    }
   },
   "notFound": {
     "title": "404 — this route is not in the DAG",

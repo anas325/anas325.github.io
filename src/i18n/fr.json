@@ -163,7 +163,13 @@
     "scanPositive": "positif",
     "scanNegative": "négatif",
     "scanNeutral": "neutre",
-    "replayTrace": "trace · exécution illustrative"
+    "replayTrace": "trace · exécution illustrative",
+    "spec": "Fiche technique",
+    "specContext": "Contexte",
+    "specYear": "Année",
+    "specStack": "Technologies",
+    "specLayers": "Couches du pipeline",
+    "fig": "FIG."
   },
   "experience": {
     "label": "02",
@@ -198,7 +204,13 @@
   "footer": {
     "built": "Site statique construit avec Astro, sans pistage.",
     "source": "Code source",
-    "builtAnalytics": "Site statique construit avec Astro, mesure d’audience sans cookies."
+    "builtAnalytics": "Site statique construit avec Astro, mesure d’audience sans cookies.",
+    "telemetry": {
+      "build": "build",
+      "deployed": "déployé",
+      "local": "Casablanca",
+      "nameAr": "Anas Wardi en arabe"
+    }
   },
   "notFound": {
     "title": "404 — cette route n’existe pas dans le DAG",

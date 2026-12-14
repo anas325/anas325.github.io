@@ -19,6 +19,7 @@ export interface Props {
 const { lang, index, href, title, tagline, context, year, stack, layers, headingLevel = 'h3', badge } = Astro.props;
 const t = useTranslations(lang);
 const Heading = headingLevel;
+const slug = href.split('/').filter(Boolean).pop();
 const shown = stack.slice(0, 6);
 const rest = stack.length - shown.length;
 ---
@@ -36,7 +37,7 @@ const rest = stack.length - shown.length;
       {badge.stat && <span>{badge.stat}</span>}
     </p>
   )}
-  <Heading class="card__title">
+  <Heading class="card__title" style={`view-transition-name: proj-${slug}`}>
     <a href={href} class="card__link">{title}</a>
   </Heading>
   <p class="card__tagline">{tagline}</p>

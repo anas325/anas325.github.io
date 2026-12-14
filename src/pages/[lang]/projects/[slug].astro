@@ -7,6 +7,7 @@ import AgentTryIt from '@/components/AgentTryIt.astro';
 import ReplayPanel from '@/components/ReplayPanel.astro';
 import CdcGraph from '@/components/CdcGraph.astro';
 import SpotlightPanel from '@/components/SpotlightPanel.astro';
+import SpecSheet from '@/components/SpecSheet.astro';
 import { getProjects, isTodo, type Project } from '@/lib/content';
 import { AGENT_URL } from '@/lib/agent-config';
 import { localePath, useTranslations, type Lang } from '@/i18n/utils';
@@ -33,6 +34,16 @@ const { Content } = await render(project);
 const all = await getProjects(lang);
 const idx = all.findIndex((p) => p.slug === project.slug);
 const next = all[(idx + 1) % all.length];
+
+// Spec sheet: only facts already on this page (frontmatter and the panel's headline figures).
+const panelMetrics = (data.live ?? data.replay ?? data.spotlight)?.metrics ?? [];
+const specRows = [
+  data.context && { label: t.projects.specContext, value: data.context },
+  data.year && { label: t.projects.specYear, value: data.year },
+  { label: t.projects.specStack, value: String(data.stack.length) },
+  data.layers.length > 0 && { label: t.projects.specLayers, value: `${data.layers.length} / 6` },
+  ...panelMetrics.map((m) => ({ label: m.label, value: m.value })),
+].filter((r): r is { label: string; value: string } => !!r);
 ---
 
 <Base lang={lang} title={`${data.title} — ${t.meta.siteTitle}`} description={data.tagline} alternates={alternates} type="article">
@@ -43,7 +54,7 @@ const next = all[(idx + 1) % all.length];
       <p class="label">
         P-{String(idx + 1).padStart(2, '0')}{data.context && <> · {data.context}</>}{data.year && <> · {data.year}</>}
       </p>
-      <h1>{data.title}</h1>
+      <h1 style={`view-transition-name: proj-${project.slug}`}>{data.title}</h1>
       <p class="tagline">{data.tagline}</p>
       {(data.links.github || data.links.demo) && (
         <ul class="links">
@@ -83,6 +94,7 @@ const next = all[(idx + 1) % all.length];
 
       </div>
       <aside class="side" aria-label={t.projects.stack}>
+        <SpecSheet title={t.projects.spec} fig={`${t.projects.fig} 01`} rows={specRows} />
         <div class="panel side__box">
           <h2 class="label">{t.projects.stack}</h2>
           <ul class="chips">
@@ -107,13 +119,13 @@ const next = all[(idx + 1) % all.length];
     </div>
 
     <section aria-labelledby="architecture" class="block">
-      <h2 id="architecture" class="label sub">{t.projects.architecture}</h2>
+      <h2 id="architecture" class="label sub"><span class="fig mono">{t.projects.fig} 02</span> {t.projects.architecture}</h2>
       <ArchDiagram id={data.architecture} lang={lang} title={data.title} />
     </section>
 
     {data.graph === 'cdc' && (
       <section aria-labelledby="graph" class="block">
-        <h2 id="graph" class="label sub">{t.projects.graph}</h2>
+        <h2 id="graph" class="label sub"><span class="fig mono">{t.projects.fig} 03</span> {t.projects.graph}</h2>
         <CdcGraph lang={lang} />
       </section>
     )}
@@ -160,7 +172,12 @@ const next = all[(idx + 1) % all.length];
 </Base>
 
 <style>
-  .project { padding-top: var(--space-8); }
+  .project {
+    padding-top: var(--space-8);
+    /* Blueprint paper: faint dot grid behind the case study */
+    background-image: radial-gradient(var(--grid-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
   .back { font-size: var(--step--1); text-decoration: none; color: var(--text-muted); }
   .back:hover { color: var(--accent); }
   .head { padding-block: var(--space-8); border-bottom: var(--rule) solid var(--border); }
@@ -172,6 +189,7 @@ const next = all[(idx + 1) % all.length];
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-12); margin-top: var(--space-10); }
   .sub { display: block; margin-bottom: var(--space-4); padding-bottom: var(--space-2); border-bottom: var(--rule) solid var(--border); }
   .block { margin-top: var(--space-12); }
+  .fig { color: var(--accent); margin-right: var(--space-2); }
   .summary { font-size: var(--step-1); line-height: 1.6; max-width: 65ch; }
 
   .shot { width: 100%; border-radius: var(--radius-lg); border: var(--rule) solid var(--border); }

@@ -119,6 +119,11 @@ const layouts = [
       <g class="station st--hub" data-id={hub.id} tabindex="0" role="button" aria-label={info[hub.id]!.name} aria-controls="pipeline-panel">
         <rect class="hit" x={v.capsule.x - 8} y={v.capsule.y - 8} width={v.capsule.w + 16} height={v.capsule.h + 16} rx={v.capsule.rx + 8} />
         <rect class="capsule" x={v.capsule.x} y={v.capsule.y} width={v.capsule.w} height={v.capsule.h} rx={v.capsule.rx} />
+        <g class="zellige" aria-hidden="true" transform={`translate(${v.capsule.x + v.capsule.w / 2} ${v.capsule.y + v.capsule.h / 2})`}>
+          <rect x="-9" y="-9" width="18" height="18" />
+          <rect x="-9" y="-9" width="18" height="18" transform="rotate(45)" />
+          <circle r="2.2" />
+        </g>
         {v.dots.map(([cx, cy, line]) => <circle class={`hubdot hubdot--${line}`} cx={cx} cy={cy} r="4" />)}
         <text
           class="lbl lbl--hub"
@@ -161,6 +166,10 @@ const layouts = [
 </figure>
 
 <style>
+  /* 8-point zellige star (two squares at 45°) inside the Lakehouse interchange */
+  .zellige rect { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; }
+  .zellige circle { fill: var(--accent); pointer-events: none; }
+  .st--hub:hover .zellige rect, .st--hub:focus-visible .zellige rect { stroke: var(--accent); }
   .pipeline {
     position: relative;
     padding: var(--space-4);
