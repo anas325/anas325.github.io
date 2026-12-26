@@ -208,7 +208,8 @@
       "build": "build",
       "deployed": "déployé",
       "local": "Casablanca",
-      "nameAr": "Anas Wardi en arabe"
+      "nameAr": "Anas Wardi en arabe",
+      "status": "Disponible pour un stage PFE · 2027"
     }
   },
   "notFound": {
