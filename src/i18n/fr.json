@@ -29,8 +29,7 @@
     "ctaContact": "CV & contact",
     "ctaGithub": "GitHub",
     "diagramTitle": "Architecture de référence",
-    "diagramDesc": "Une carte de métro à deux lignes qui se rejoignent au Lakehouse : ingénierie des données (sources, Kafka, Spark, dbt gold, dashboards) et ingénierie IA (documents, embeddings, retrieval, modèles ML, agents LLM et évals). Une branche mène à la vision par ordinateur. Sélectionnez une station pour voir ses compétences et ses projets.",
-    "badge": "Disponible pour un stage PFE · 2027"
+    "diagramDesc": "Une carte de métro à deux lignes qui se rejoignent au Lakehouse : ingénierie des données (sources, Kafka, Spark, dbt gold, dashboards) et ingénierie IA (documents, embeddings, retrieval, modèles ML, agents LLM et évals). Une branche mène à la vision par ordinateur. Sélectionnez une station pour voir ses compétences et ses projets."
   },
   "layers": {
     "sources": "Sources",

@@ -10,7 +10,7 @@
 {"id":"cdc-llm","lang":"en","q":"Which LLM does CDC Refiner run on?","must":[["gpt-oss"]],"cite":["cdc-refiner"]}
 {"id":"cdc-results","lang":"en","q":"How well does CDC Refiner detect gaps?","must":[["70%","70 %"],["F1"]],"forbid":["67%","22%","26%"]}
 {"id":"bvc-results","lang":"en","q":"What accuracy does the BVC model get?","must":[["not published","not yet","not available","haven't been published","has not been published","have not been published"]]}
-{"id":"certs","lang":"en","q":"Which certifications does Anas hold?","must":[["NVIDIA"],["DP-900","Azure Data Fundamentals"],["Oracle"]],"cite":["profile"]}
+{"id":"certs","lang":"en","q":"Which certifications does Anas hold?","must":[["NVIDIA"],["AI & ML Engineering","AI and ML Engineering"],["Oracle"]],"cite":["profile"]}
 {"id":"certs-oci","lang":"en","q":"Is Anas OCI Data Science certified?","must":[["prepar","not yet","in progress","not obtained"]]}
 {"id":"availability","lang":"en","q":"Is Anas looking for an internship?","must":[["PFE","end-of-studies"],["2027"]]}
 {"id":"contact","lang":"en","q":"How can I contact Anas?","must":[["LinkedIn","email","anas.wardi04"]],"cite":["contact"]}

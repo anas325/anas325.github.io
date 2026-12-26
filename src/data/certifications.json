@@ -1,0 +1,8 @@
+{
+  "_comment": "Hero certification chips, in display order. `label` is what the chip shows, `name` is the full title (tooltip). Keep in step with the Certifications section of about.md and the count in kpis.json.",
+  "items": [
+    { "vendor": "oracle", "label": "Oracle Analytics", "name": "Oracle Analytics Cloud Professional" },
+    { "vendor": "nvidia", "label": "NVIDIA DLI", "name": "NVIDIA Deep Learning Institute: Applications of AI for Anomaly Detection" },
+    { "vendor": "microsoft", "label": "Microsoft AI & ML", "name": "Microsoft AI & ML Engineering Professional Certificate (Coursera)" }
+  ]
+}

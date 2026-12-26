@@ -29,8 +29,7 @@
     "ctaContact": "CV & contact",
     "ctaGithub": "GitHub",
     "diagramTitle": "Reference architecture",
-    "diagramDesc": "A metro map with two lines that meet at the Lakehouse: data engineering (sources, Kafka, Spark, dbt gold, dashboards) and AI engineering (documents, embeddings, retrieval, ML models, LLM agents and evals). A branch leads to computer vision. Select a station to see its skills and projects.",
-    "badge": "Open to a PFE internship · 2027"
+    "diagramDesc": "A metro map with two lines that meet at the Lakehouse: data engineering (sources, Kafka, Spark, dbt gold, dashboards) and AI engineering (documents, embeddings, retrieval, ML models, LLM agents and evals). A branch leads to computer vision. Select a station to see its skills and projects."
   },
   "layers": {
     "sources": "Sources",
