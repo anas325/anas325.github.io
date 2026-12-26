@@ -34,15 +34,29 @@ highlights:
     body: Ingests ~4,000 AIS messages/min across ~17,000 tracked vessels, with ~8 s end-to-end latency on the live view.
 links:
   github: null
-  demo: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
-live:
-  kind: dashboard
-  url: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
-  embeddable: true
+  demo: null
+replay:
   stat: "~17k vessels tracked"
+  description: "The live dashboard is offline for now, so this replays one message through the real pipeline: from the AIS feed to Kafka, then down the streaming path and the batch path."
+  caption: "Illustrative run of a single message, not a recording or live data."
   metrics:
     - { value: "~4,000", label: "AIS messages / min" }
     - { value: "~17,000", label: "vessels tracked" }
     - { value: "~8 s", label: "end-to-end latency" }
+  nodes:
+    - { id: feed, label: "AIS feed" }
+    - { id: kafka, label: "Kafka" }
+    - { id: spark, label: "Spark stream" }
+    - { id: pg, label: "PostgreSQL" }
+    - { id: lake, label: "Bronze / Silver" }
+    - { id: dbt, label: "dbt Gold" }
+  steps:
+    - { node: feed, text: "A position report arrives on the aisstream.io websocket" }
+    - { node: kafka, text: "The producer publishes the raw message to the single Kafka topic" }
+    - { node: spark, text: "Hot path: position validated with the Silver rules, nearest port within 5 km tagged" }
+    - { node: pg, text: "Upserted into the serving tables that Grafana reads (~8 s end to end)" }
+    - { node: lake, text: "Cold path: the same message lands in Bronze; malformed ones go to a dead-letter topic" }
+    - { node: lake, text: "Hourly Spark job cleans it into Silver, joined with port and weather reference data" }
+    - { node: dbt, text: "dbt on DuckDB builds the Gold marts (port calls, daily port traffic) as Parquet" }
 screenshot: null
 ---

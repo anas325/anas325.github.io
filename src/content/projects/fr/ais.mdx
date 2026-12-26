@@ -35,15 +35,29 @@ highlights:
     body: Ingère ~4 000 messages AIS/min sur ~17 000 navires suivis, avec une latence de bout en bout d’environ 8 s sur la vue temps réel.
 links:
   github: null
-  demo: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
-live:
-  kind: dashboard
-  url: "https://anas-ais.swedencentral.cloudapp.azure.com/d/ais-live/ais-live-maritime?orgId=1&from=now-1h&to=now&timezone=utc&refresh=30s"
-  embeddable: true
-  stat: "~17k navires suivis"
+  demo: null
+replay:
+  stat: "~17 k navires suivis"
+  description: "Le tableau de bord en direct est hors ligne pour le moment ; cette relecture suit donc un message à travers le vrai pipeline : du flux AIS à Kafka, puis sur le chemin streaming et sur le chemin batch."
+  caption: "Exécution illustrative d’un seul message, pas un enregistrement ni des données en direct."
   metrics:
     - { value: "~4 000", label: "messages AIS / min" }
     - { value: "~17 000", label: "navires suivis" }
     - { value: "~8 s", label: "latence de bout en bout" }
+  nodes:
+    - { id: feed, label: "Flux AIS" }
+    - { id: kafka, label: "Kafka" }
+    - { id: spark, label: "Spark stream" }
+    - { id: pg, label: "PostgreSQL" }
+    - { id: lake, label: "Bronze / Silver" }
+    - { id: dbt, label: "dbt Gold" }
+  steps:
+    - { node: feed, text: "Un rapport de position arrive sur le websocket aisstream.io" }
+    - { node: kafka, text: "Le producteur publie le message brut sur l’unique topic Kafka" }
+    - { node: spark, text: "Chemin chaud : position validée avec les règles Silver, port le plus proche à moins de 5 km associé" }
+    - { node: pg, text: "Upsert dans les tables de service lues par Grafana (~8 s de bout en bout)" }
+    - { node: lake, text: "Chemin froid : le même message arrive en Bronze ; les messages invalides vont vers un topic de rebut" }
+    - { node: lake, text: "Le job Spark horaire le nettoie en Silver, avec les données de référence ports et météo" }
+    - { node: dbt, text: "dbt sur DuckDB construit les marts Gold (escales, trafic portuaire quotidien) en Parquet" }
 screenshot: null
 ---
